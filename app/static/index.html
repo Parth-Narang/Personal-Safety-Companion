@@ -384,41 +384,6 @@
                     </button>
                 </form>
             </section>
-
-            <!-- Indian Vehicle & Driver Verification -->
-            <section class="card cab-card" aria-labelledby="cab-verifier-heading">
-                <div class="card-header-row">
-                    <div>
-                        <h2 id="cab-verifier-heading" class="card-title">
-                            <span aria-hidden="true">🚗</span> Vehicle &amp; Driver Verification
-                        </h2>
-                        <p class="card-subtitle">Verify Indian RTO registration plates, generate a tamper-proof verification token, and review essential boarding checklists.</p>
-                    </div>
-                    <span class="status-badge status-idle">STANDBY</span>
-                </div>
-                
-                <form id="cab-verify-form" class="cab-form-grid" aria-label="Cab Verification Form">
-                    <div class="form-group">
-                        <label for="cab-plate">Vehicle Registration Number</label>
-                        <input type="text" id="cab-plate" placeholder="e.g. DL 01 AB 1234 / HR 26 DQ 5555" aria-label="License Plate">
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="cab-model">Vehicle Make / Model</label>
-                            <input type="text" id="cab-model" placeholder="e.g. CNG Auto / Swift Dzire" aria-label="Vehicle Model">
-                        </div>
-                        <div class="form-group">
-                            <label for="cab-driver-name">Driver Name / Badge</label>
-                            <input type="text" id="cab-driver-name" placeholder="e.g. Surender Kumar" aria-label="Driver Name">
-                        </div>
-                    </div>
-                    <button type="submit" class="btn btn-secondary" id="btn-verify-cab" aria-label="Verify Vehicle Safety">
-                        🔍 Verify Vehicle &amp; Driver Safety
-                    </button>
-                </form>
-
-                <div id="cab-result-box" class="cab-result-box hidden" aria-live="polite"></div>
-            </section>
         </aside>
     </main>
 

@@ -15,6 +15,7 @@ from app.api.routes_journey import router as journey_router
 from app.api.routes_sos import router as sos_router
 from app.api.routes_ai import router as ai_router
 from app.api.routes_hazard import router as hazard_router
+from app.api.routes_places import router as places_router
 
 # Initialize FastAPI Application with metadata
 app = FastAPI(
@@ -39,6 +40,7 @@ app.include_router(journey_router)
 app.include_router(sos_router)
 app.include_router(ai_router)
 app.include_router(hazard_router)
+app.include_router(places_router)
 
 
 # Global Exception Handler returning sanitized error messages (Tier 2 Security Compliance)

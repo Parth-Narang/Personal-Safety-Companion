@@ -76,13 +76,6 @@ const elements = {
     chatForm: document.getElementById('chat-form'),
     chatInput: document.getElementById('chat-input'),
 
-    // Vehicle & Driver Verifier
-    cabVerifyForm: document.getElementById('cab-verify-form'),
-    cabDriverName: document.getElementById('cab-driver-name'),
-    cabPlate: document.getElementById('cab-plate'),
-    cabModel: document.getElementById('cab-model'),
-    cabResultBox: document.getElementById('cab-result-box'),
-
     // Emergency Services & WhatsApp Beacon
     btnShareWhatsapp: document.getElementById('btn-share-whatsapp'),
     btnShareWhatsappHub: document.getElementById('btn-share-whatsapp-hub'),
@@ -110,7 +103,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initKeyboardShortcuts();
     initFormHandlers();
     initChatHandler();
-    initCabVerifier();
     initModalHandlers();
     initShareButtons();
     updateLiveSafetyStatus(state.currentLatitude, state.currentLongitude);
@@ -276,7 +268,7 @@ function setupAutocompleteField(inputEl, dropdownEl, spinnerEl, onSelect) {
         clearTimeout(debounceTimer);
         currentFocus = -1;
 
-        if (query.length < 3) {
+        if (query.length < 2) {
             dropdownEl.classList.add('hidden');
             dropdownEl.innerHTML = '';
             if (spinnerEl) spinnerEl.classList.add('hidden');
@@ -291,30 +283,30 @@ function setupAutocompleteField(inputEl, dropdownEl, spinnerEl, onSelect) {
                 if (spinnerEl) spinnerEl.classList.add('hidden');
 
                 if (!suggestions || suggestions.length === 0) {
-                    dropdownEl.innerHTML = `<div style="padding: 10px 14px; font-size: 0.76rem; color: #94A3B8;">No matching Indian addresses found.</div>`;
+                    dropdownEl.innerHTML = `<div style="padding: 10px 14px; font-size: 0.78rem; color: #94A3B8;">No matching Indian places found.</div>`;
                     dropdownEl.classList.remove('hidden');
                     return;
                 }
 
                 dropdownEl.innerHTML = suggestions.map((item, idx) => `
-                    <button type="button" class="autocomplete-item" role="option" data-index="${idx}" aria-selected="false">
-                        <span class="autocomplete-primary">📍 ${escapeHTML(item.primary)}</span>
-                        <span class="autocomplete-secondary">${escapeHTML(item.secondary)}</span>
-                    </button>
+                    <div class="autocomplete-item" role="option" data-index="${idx}" data-lat="${item.latitude}" data-lon="${item.longitude}" data-address="${escapeHTML(item.full_address || item.title)}">
+                        <div class="autocomplete-item-title">📍 ${escapeHTML(item.title)}</div>
+                        <div class="autocomplete-item-desc">${escapeHTML(item.description)}</div>
+                    </div>
                 `).join('');
                 dropdownEl.classList.remove('hidden');
 
                 // Attach click listeners to options
-                dropdownEl.querySelectorAll('.autocomplete-item').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const idx = parseInt(btn.getAttribute('data-index'), 10);
+                dropdownEl.querySelectorAll('.autocomplete-item').forEach(itemEl => {
+                    itemEl.addEventListener('click', () => {
+                        const idx = parseInt(itemEl.getAttribute('data-index'), 10);
                         const selected = suggestions[idx];
                         if (selected) {
-                            inputEl.value = selected.fullAddress;
+                            inputEl.value = selected.full_address || selected.title;
                             dropdownEl.classList.add('hidden');
                             dropdownEl.innerHTML = '';
                             onSelect({ latitude: selected.latitude, longitude: selected.longitude });
-                            announceAssertive(`Selected destination: ${selected.primary}`);
+                            announceAssertive(`Selected: ${selected.title}`);
                         }
                     });
                 });
@@ -322,7 +314,7 @@ function setupAutocompleteField(inputEl, dropdownEl, spinnerEl, onSelect) {
                 if (spinnerEl) spinnerEl.classList.add('hidden');
                 console.warn('Autocomplete fetch error:', err.message);
             }
-        }, 300);
+        }, 250);
     });
 
     // Keyboard navigation (ArrowDown, ArrowUp, Enter, Escape)
@@ -367,31 +359,10 @@ function setupAutocompleteField(inputEl, dropdownEl, spinnerEl, onSelect) {
 async function fetchPlaceSuggestions(query) {
     const lat = state.currentLatitude;
     const lon = state.currentLongitude;
-    const url = `https://photon.komoot.de/api/?q=${encodeURIComponent(query)}&limit=6&lat=${lat}&lon=${lon}`;
+    const url = `/api/places/autocomplete?query=${encodeURIComponent(query)}&lat=${lat}&lon=${lon}`;
     const res = await fetch(url);
-    if (!res.ok) throw new Error('Geocoding API unavailable');
-    const data = await res.json();
-
-    return (data.features || []).map(f => {
-        const p = f.properties || {};
-        const coords = f.geometry?.coordinates || [lon, lat];
-        
-        const nameParts = [p.name, p.street, p.housenumber].filter(Boolean);
-        const primary = nameParts.length > 0 ? nameParts.join(' ') : (p.city || p.county || query);
-        
-        const subParts = [p.locality, p.district, p.city, p.county, p.state, p.postcode, p.country].filter(Boolean);
-        const uniqueSub = Array.from(new Set(subParts.filter(s => s !== primary)));
-        const secondary = uniqueSub.join(', ') || 'India';
-        const fullAddress = `${primary}, ${secondary}`;
-
-        return {
-            primary,
-            secondary,
-            fullAddress,
-            latitude: coords[1],
-            longitude: coords[0]
-        };
-    });
+    if (!res.ok) throw new Error('Geocoding proxy endpoint returned an error');
+    return await res.json();
 }
 
 function updateRouteGoogleMapsLink() {
@@ -438,7 +409,6 @@ function shareSituationToWhatsApp() {
     const origin = document.getElementById('input-origin')?.value || 'Current Location';
     const destination = document.getElementById('input-destination')?.value || 'Not specified';
     const mode = document.getElementById('select-mode')?.value || 'Commute';
-    const vehicle = document.getElementById('cab-plate')?.value || 'Not registered';
     const nowIST = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
 
     const text = 
@@ -449,7 +419,7 @@ function shareSituationToWhatsApp() {
 🛡️ *Journey Status:* ${state.activeJourney ? 'ACTIVE MONITORED COMMUTE' : 'EMERGENCY BEACON ACTIVE'}
 🚩 *Origin:* ${origin}
 🏁 *Destination:* ${destination}
-🚗 *Mode / Vehicle:* ${mode} ${vehicle !== 'Not registered' ? `(${vehicle})` : ''}
+🚗 *Transport Mode:* ${mode}
 ⏰ *Time (IST):* ${nowIST}
 
 ⚠️ _I have triggered my safety beacon via AegisNet AI. Please monitor my location or dispatch assistance if I am unreachable._`;
@@ -972,62 +942,6 @@ async function evaluateRouteRisk() {
     } catch (err) {
         elements.riskModalBody.innerHTML = `<p style="color: #E11D48;">Error assessing risk: ${err.message}</p>`;
     }
-}
-
-// --- Indian Vehicle & Auto/Cab Verifier ---
-
-function initCabVerifier() {
-    if (!elements.cabVerifyForm) return;
-
-    elements.cabVerifyForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const driver = elements.cabDriverName.value.trim();
-        const plate = elements.cabPlate.value.trim();
-        const model = elements.cabModel.value.trim();
-
-        if (!plate && !driver) {
-            alert('Please enter at least a vehicle number plate or driver name.');
-            return;
-        }
-
-        try {
-            const res = await fetch('/api/ai/verify-transport', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    driver_name: driver,
-                    license_plate: plate,
-                    vehicle_model: model,
-                    booking_service_name: "Indian Transit (Ola / Uber / Auto)"
-                })
-            });
-
-            if (!res.ok) throw new Error('Verification request failed');
-            const data = await res.json();
-
-            const isVerified = data.verification_status === 'VERIFIED';
-            const statusClass = isVerified ? 'badge-verified' : 'badge-caution';
-
-            elements.cabResultBox.classList.remove('hidden');
-            elements.cabResultBox.innerHTML = `
-                <div class="cab-result-header">
-                    <strong>VERIFICATION RESULT:</strong>
-                    <span class="badge ${statusClass}">${data.verification_status}</span>
-                </div>
-                <div class="cab-token-row">
-                    <span class="cab-token-badge">TOKEN: ${data.tamper_proof_token}</span>
-                </div>
-                <p class="cab-checklist-title">Mandatory Safety Checklist:</p>
-                <ul class="cab-checklist">
-                    ${data.safety_checklist.map(c => `<li>${escapeHTML(c)}</li>`).join('')}
-                </ul>
-                <p class="cab-advice-quote">${escapeHTML(data.guardian_advice)}</p>
-            `;
-            announceAssertive(`Vehicle verification completed. Status: ${data.verification_status}. Token: ${data.tamper_proof_token}`);
-        } catch (err) {
-            alert('Verification error: ' + err.message);
-        }
-    });
 }
 
 // --- Distance Utility ---

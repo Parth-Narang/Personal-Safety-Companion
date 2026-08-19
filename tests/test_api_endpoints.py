@@ -159,3 +159,23 @@ def test_hazard_endpoints(client):
     assert res_all.status_code == 200
     assert len(res_all.json()) >= 1
 
+
+def test_places_autocomplete_endpoint(client):
+    """Verify places autocomplete and geocoding proxy endpoint for Indian localities."""
+    # 1. Query for Mahesh Nagar
+    res = client.get("/api/places/autocomplete?query=mahesh%20nagar&lat=28.6304&lon=77.2177")
+    assert res.status_code == 200
+    places = res.json()
+    assert len(places) >= 1
+    assert "title" in places[0]
+    assert "latitude" in places[0]
+    assert "longitude" in places[0]
+    assert "full_address" in places[0]
+
+    # 2. Query for Sector 17
+    res_sec = client.get("/api/places/autocomplete?query=sector%2017")
+    assert res_sec.status_code == 200
+    places_sec = res_sec.json()
+    assert len(places_sec) >= 1
+    assert any("sector" in p["title"].lower() or "sector" in p["description"].lower() for p in places_sec)
+

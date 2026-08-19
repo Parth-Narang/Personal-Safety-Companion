@@ -607,13 +607,13 @@ input::placeholder, textarea::placeholder {
     top: calc(100% + 4px);
     left: 0;
     right: 0;
-    z-index: 1000;
-    background: #161F30;
-    border: 1px solid #2A3A55;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+    background: #141B2D;
+    border: 1px solid #2B3A58;
     border-radius: 8px;
-    max-height: 270px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+    max-height: 240px;
     overflow-y: auto;
+    z-index: 9999;
     display: flex;
     flex-direction: column;
 }
@@ -621,50 +621,48 @@ input::placeholder, textarea::placeholder {
 .autocomplete-item {
     padding: 10px 14px;
     cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    border-bottom: 1px solid rgba(42, 58, 85, 0.4);
-    transition: all 0.15s ease-in-out;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    transition: background 0.15s ease;
     background: transparent;
     border-left: none;
     border-right: none;
     border-top: none;
     width: 100%;
     text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
 }
 
 .autocomplete-item:last-child {
     border-bottom: none;
 }
 
-.autocomplete-item:hover,
-.autocomplete-item.active,
-.autocomplete-item:focus {
-    background: #22314E;
+.autocomplete-item:hover, .autocomplete-item.active, .autocomplete-item:focus {
+    background: #1E2B45;
     outline: none;
 }
 
-.autocomplete-primary {
-    font-family: var(--font-mono);
-    font-size: 0.84rem;
-    font-weight: 700;
+.autocomplete-item-title {
+    font-size: 0.92rem;
+    font-weight: 600;
     color: #F8FAFC;
     display: flex;
     align-items: center;
     gap: 0.4rem;
 }
 
-.autocomplete-item:hover .autocomplete-primary,
-.autocomplete-item.active .autocomplete-primary {
+.autocomplete-item:hover .autocomplete-item-title,
+.autocomplete-item.active .autocomplete-item-title {
     color: #38BDF8;
 }
 
-.autocomplete-secondary {
-    font-size: 0.74rem;
+.autocomplete-item-desc {
+    font-size: 0.78rem;
     color: #94A3B8;
-    line-height: 1.35;
+    margin-top: 2px;
     padding-left: 1.25rem;
+    line-height: 1.35;
 }
 
 .autocomplete-spinner {
@@ -1229,81 +1227,6 @@ input::placeholder, textarea::placeholder {
 
 .chat-input-row input {
     flex: 1;
-}
-
-/* ==============================================================================
-   Vehicle & Driver Verification Module
-   ============================================================================== */
-.cab-form-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-}
-
-.cab-result-box {
-    margin-top: 1rem;
-    background: var(--bg-input);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    padding: 1rem;
-    font-size: 0.82rem;
-}
-
-.cab-result-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid var(--border-subtle);
-    padding-bottom: 0.5rem;
-    margin-bottom: 0.6rem;
-}
-
-.badge-verified {
-    background: var(--color-safe-bg);
-    color: var(--color-safe);
-    border: 1px solid var(--color-safe-border);
-}
-
-.badge-caution {
-    background: var(--color-warning-bg);
-    color: var(--color-warning);
-    border: 1px solid var(--color-warning-border);
-}
-
-.cab-token-row {
-    margin-bottom: 0.5rem;
-}
-
-.cab-token-badge {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    color: var(--color-primary);
-    font-size: 0.75rem;
-    background: var(--color-primary-bg);
-    padding: 0.2rem 0.5rem;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--color-primary-border);
-}
-
-.cab-checklist-title {
-    font-weight: 700;
-    color: var(--text-secondary);
-    margin-top: 0.5rem;
-}
-
-.cab-checklist {
-    margin-left: 1.25rem;
-    margin-top: 0.25rem;
-    font-size: 0.78rem;
-    color: var(--text-muted);
-}
-
-.cab-advice-quote {
-    margin-top: 0.6rem;
-    font-style: italic;
-    color: var(--text-secondary);
-    border-left: 2px solid var(--color-primary);
-    padding-left: 0.5rem;
 }
 
 /* ==============================================================================
