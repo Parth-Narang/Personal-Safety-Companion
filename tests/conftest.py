@@ -22,21 +22,21 @@ def client():
 
 @pytest.fixture
 def sample_journey_request():
-    """Standard valid journey creation request fixture."""
+    """Standard valid journey creation request fixture for Indian commuter."""
     return JourneyCreateRequest(
-        user_id="test_student_01",
-        origin_name="Campus Dormitory A",
-        origin_coords=GPSCoordinate(latitude=37.7749, longitude=-122.4194),
-        destination_name="Downtown Metro Hub",
-        destination_coords=GPSCoordinate(latitude=37.7833, longitude=-122.4167),
-        transport_mode=TransportMode.CAB_RIDESHARE,
-        transport_details="Uber Silver Prius - Plate #5ABC123",
+        user_id="test_student_delhi",
+        origin_name="North Campus Arts Faculty",
+        origin_coords=GPSCoordinate(latitude=28.6890, longitude=77.2100),
+        destination_name="Rajiv Chowk Metro Hub",
+        destination_coords=GPSCoordinate(latitude=28.6330, longitude=77.2195),
+        transport_mode=TransportMode.METRO_TRANSIT,
+        transport_details="Delhi Metro Yellow Line / Auto DL 1R TA 4820",
         estimated_duration_minutes=25,
         check_in_interval_minutes=15,
-        custom_safe_word="pineapple",
+        custom_safe_word="chai peete hain",
         emergency_contacts=[
-            EmergencyContact(name="Mom", phone="+1-555-0101", relation="Parent"),
-            EmergencyContact(name="Security Desk", phone="+1-555-0199", relation="Campus Security")
+            EmergencyContact(name="Mom", phone="+91-9876543210", relation="Parent"),
+            EmergencyContact(name="ERSS 112 Desk", phone="112", relation="National Emergency")
         ]
     )
 

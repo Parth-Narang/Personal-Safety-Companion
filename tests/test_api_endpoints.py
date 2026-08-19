@@ -1,4 +1,4 @@
-"""Integration tests for all FastAPI REST endpoints."""
+"""Integration tests for all FastAPI REST endpoints (India Edition)."""
 
 import pytest
 
@@ -15,17 +15,17 @@ def test_health_check_endpoints(client):
 
 
 def test_journey_lifecycle_api(client):
-    """Verify journey start, location update, check-in, and completion flow."""
-    # 1. Start journey
+    """Verify Indian commuter journey start, location update, check-in, and completion flow."""
+    # 1. Start journey in Delhi
     start_payload = {
-        "user_id": "test_user_42",
-        "origin_name": "Library",
-        "origin_coords": {"latitude": 37.7749, "longitude": -122.4194},
-        "destination_name": "Dormitory",
-        "destination_coords": {"latitude": 37.7800, "longitude": -122.4100},
-        "transport_mode": "WALKING",
+        "user_id": "test_user_delhi",
+        "origin_name": "North Campus Arts Faculty",
+        "origin_coords": {"latitude": 28.6890, "longitude": 77.2100},
+        "destination_name": "Sector 14 Metro Station",
+        "destination_coords": {"latitude": 28.6330, "longitude": 77.2195},
+        "transport_mode": "CAB_OLA_UBER",
         "check_in_interval_minutes": 10,
-        "custom_safe_word": "blueberry"
+        "custom_safe_word": "chai peete hain"
     }
     res = client.post("/api/journey/start", json=start_payload)
     assert res.status_code == 201
@@ -42,9 +42,9 @@ def test_journey_lifecycle_api(client):
     # 3. Stream location update
     loc_payload = {
         "journey_id": journey_id,
-        "coordinate": {"latitude": 37.7760, "longitude": -122.4180},
-        "speed_kmh": 4.5,
-        "battery_level_percent": 95
+        "coordinate": {"latitude": 28.6800, "longitude": 77.2120},
+        "speed_kmh": 28.5,
+        "battery_level_percent": 90
     }
     res_loc = client.post("/api/journey/location", json=loc_payload)
     assert res_loc.status_code == 200
@@ -63,18 +63,20 @@ def test_journey_lifecycle_api(client):
 
 
 def test_sos_panic_api(client):
-    """Verify manual panic dispatch API."""
+    """Verify manual panic dispatch API with 112 ERSS and WhatsApp payload."""
     sos_payload = {
-        "user_id": "test_user_sos",
-        "trigger_type": "MANUAL_PANIC",
-        "current_coords": {"latitude": 37.7749, "longitude": -122.4194},
-        "distress_note": "Need immediate assistance at gate 3"
+        "user_id": "test_user_delhi_sos",
+        "trigger_type": "MANUAL_PANIC_112",
+        "current_coords": {"latitude": 28.6304, "longitude": 77.2177},
+        "distress_note": "Emergency in Connaught Place outer circle"
     }
     res = client.post("/api/sos/panic", json=sos_payload)
     assert res.status_code == 201
     data = res.json()
     assert data["alert_id"].startswith("sos_")
     assert len(data["recipients_notified"]) > 0
+    assert "112" in data["national_emergency_helpline_112"]
+    assert data["whatsapp_sos_payload"] is not None
 
     # Retrieve alert list
     res_list = client.get("/api/sos/alerts")
@@ -83,39 +85,40 @@ def test_sos_panic_api(client):
 
 
 def test_gemini_ai_endpoints(client):
-    """Verify AI risk analysis, distress check, cab verification, and chat."""
+    """Verify AI risk analysis, Hinglish distress check, Indian vehicle verification, and chat."""
     # Risk analysis
     risk_payload = {
-        "origin_name": "Station",
-        "destination_name": "Residence",
-        "transport_mode": "CAB_RIDESHARE"
+        "origin_name": "Rajiv Chowk Metro",
+        "destination_name": "Noida Sector 62",
+        "transport_mode": "CAB_OLA_UBER"
     }
     res_risk = client.post("/api/ai/risk-analysis", json=risk_payload)
     assert res_risk.status_code == 200
     assert res_risk.json()["risk_level"] in ("LOW", "MEDIUM", "HIGH", "CRITICAL")
 
-    # Distress check
+    # Hinglish distress check
     distress_payload = {
-        "user_message": "Just taking the usual road home.",
-        "custom_safe_word": "peaches"
+        "user_message": "Bhaiya galat rasta le rahe hain please madad karo",
+        "custom_safe_word": "chai peete hain"
     }
     res_distress = client.post("/api/ai/distress-check", json=distress_payload)
     assert res_distress.status_code == 200
-    assert "distress_detected" in res_distress.json()
+    assert res_distress.json()["distress_detected"] is True
 
-    # Transport verify
+    # Indian Vehicle verify
     cab_payload = {
-        "driver_name": "Dave",
-        "license_plate": "6XYZ999",
-        "vehicle_model": "Camry"
+        "driver_name": "Surender Singh",
+        "license_plate": "DL 01 AB 1234",
+        "vehicle_model": "Swift Dzire Commercial",
+        "booking_service_name": "Ola Cabs"
     }
     res_cab = client.post("/api/ai/verify-transport", json=cab_payload)
     assert res_cab.status_code == 200
-    assert res_cab.json()["tamper_proof_token"].startswith("AGN-VRF-")
+    assert res_cab.json()["tamper_proof_token"].startswith("IND-VRF-")
 
-    # AI Chat
+    # AI Chat with Hinglish persona
     chat_payload = {
-        "message": "What is the safest way to walk home tonight?"
+        "message": "Is Rajiv Chowk to North Campus safe at 10 PM?"
     }
     res_chat = client.post("/api/ai/chat", json=chat_payload)
     assert res_chat.status_code == 200
@@ -123,22 +126,22 @@ def test_gemini_ai_endpoints(client):
 
 
 def test_hazard_endpoints(client):
-    """Verify community hazard reporting and spatial radius query."""
-    # Report hazard
+    """Verify Indian community hazard reporting and spatial radius query."""
+    # Report hazard in Delhi
     hazard_payload = {
         "hazard_type": "POOR_LIGHTING",
-        "latitude": 37.7750,
-        "longitude": -122.4180,
-        "description": "Street lamp outage on 4th Ave"
+        "latitude": 28.6380,
+        "longitude": 77.2220,
+        "description": "Dimly lit underpass near railway crossing"
     }
     res_rep = client.post("/api/hazards/report", json=hazard_payload)
     assert res_rep.status_code == 201
     assert res_rep.json()["hazard_id"].startswith("hz_")
 
-    # Query nearby
+    # Query nearby Connaught Place
     query_payload = {
-        "latitude": 37.7750,
-        "longitude": -122.4180,
+        "latitude": 28.6304,
+        "longitude": 77.2177,
         "radius_km": 5.0
     }
     res_near = client.post("/api/hazards/nearby", json=query_payload)

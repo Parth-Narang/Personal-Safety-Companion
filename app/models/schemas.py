@@ -29,10 +29,15 @@ class EscalationState(str, Enum):
 
 
 class TransportMode(str, Enum):
-    """Modes of transportation for safety context."""
-    WALKING = "WALKING"
+    """Modes of transportation for safety context including Indian transit."""
+    AUTO_RICKSHAW = "AUTO_RICKSHAW"
+    CAB_OLA_UBER = "CAB_OLA_UBER"
     CAB_RIDESHARE = "CAB_RIDESHARE"
+    METRO_TRANSIT = "METRO_TRANSIT"
+    BUS_DTC_STATE = "BUS_DTC_STATE"
     PUBLIC_TRANSIT = "PUBLIC_TRANSIT"
+    BIKE_RAPIDO = "BIKE_RAPIDO"
+    WALKING = "WALKING"
     SOLO_DRIVE = "SOLO_DRIVE"
     CYCLING = "CYCLING"
 
@@ -75,9 +80,9 @@ class BreadcrumbEntry(BaseModel):
 # --- Journey Request & Response Models ---
 
 class EmergencyContact(BaseModel):
-    """Designated emergency contact."""
+    """Designated emergency contact or authority helpline."""
     name: str = Field(..., min_length=1, max_length=100)
-    phone: str = Field(..., min_length=5, max_length=20)
+    phone: str = Field(..., min_length=3, max_length=20)
     relation: Optional[str] = Field(default="Family/Friend", max_length=50)
 
 
@@ -143,7 +148,7 @@ class SOSAlertRequest(BaseModel):
 
 
 class SOSAlertResponse(BaseModel):
-    """SOS dispatch confirmation and audit log."""
+    """SOS dispatch confirmation and audit log with Indian ERSS 112 integration."""
     alert_id: str
     journey_id: Optional[str]
     trigger_type: str
@@ -152,6 +157,9 @@ class SOSAlertResponse(BaseModel):
     last_known_location: Optional[GPSCoordinate]
     escalation_level: str
     instructions_for_responder: str
+    national_emergency_helpline_112: str = Field(default="Active 112 ERSS Response Feed")
+    women_helpline_1091: str = Field(default="1091 (National Women Safety)")
+    whatsapp_sos_payload: Optional[str] = None
 
 
 # --- Gemini AI Integration Models ---

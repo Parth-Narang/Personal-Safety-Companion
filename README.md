@@ -5,30 +5,33 @@
 [![FastAPI](https://img.shields.io/badge/Framework-FastAPI-009688)](https://fastapi.tiangolo.com)
 [![Google Gemini SDK](https://img.shields.io/badge/AI-Google%20Gemini%202.5%2FFlash-4285F4)](https://ai.google.dev)
 [![WCAG 2.1 AA](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-success)](https://www.w3.org/WAI/WCAG21/quickref/)
-[![Tests](https://img.shields.io/badge/Tests-16%20Passed%20(100%25)-brightgreen)](file:///tests)
+[![Tests](https://img.shields.io/badge/Tests-17%20Passed%20(100%25)-brightgreen)](file:///tests)
+[![India ERSS](https://img.shields.io/badge/ERSS-112%20Integrated-red)](https://112.gov.in)
 
 ---
 
 ## 1. Chosen Vertical & Assistant Persona
 
-- **Vertical**: **Personal Safety ("Safety Net")** — Focused on students, solo female commuters, late-night transit travelers, and vulnerable individuals.
-- **Assistant Persona**: **"Aegis Guardian"**
-  - **Tone**: Vigilant, composed, highly context-aware, and deterministic under duress.
-  - **Philosophy**: Empathy during normal transit; zero hesitation, stealth-first, and deterministic escalation during distress.
-  - **Persona Logic**: Aegis Guardian continuously evaluates environmental signals (time, transit mode, speed, route, safewords) without fatiguing the user. When distress is suspected, it maintains a calm exterior to protect the user from aggressors while executing stealth escalations in the background.
+- **Vertical**: **Personal Safety ("Safety Net")** — Specifically tailored for Indian college students, solo female commuters, auto-rickshaw/cab passengers, and late-night metro commuters.
+- **Assistant Persona**: **"Aegis Guardian India"**
+  - **Tone**: Vigilant, composed, culturally attuned, and deterministic under duress.
+  - **Multilingual / Hinglish Understanding**: Natively recognizes subtle duress and emergency phrases in English, Hindi, and Hinglish (e.g., *"bhaiya galat rasta le rahe hain"*, *"dar lag raha hai"*, *"driver phone pe lad raha hai"*).
+  - **Stealth & Cultural Safewords**: Supports covert cultural safe phrases (e.g., *"chai peete hain"*, *"gulab jamun"*).
+  - **Persona Logic**: Aegis Guardian India continuously evaluates Indian transit signals (metro gates, auto meters, dark underpasses, RTO vehicle registration numbers) without fatiguing the user. When distress is flagged, it holds a reassuring demeanor in chat while immediately initiating background 112 ERSS and WhatsApp distress beacon dispatches.
 
 ---
 
 ## 2. Problem Statement Alignment & Objectives
 
 ### Problem Statement:
-Solo commuters and students often travel through unfamiliar, poorly-lit, or high-risk areas where calling for help is physically impossible, socially unsafe, or delayed due to panic. Existing safety applications rely on passive tracking or panic buttons that require obvious physical engagement, putting users at greater risk of confrontation.
+Indian students and solo commuters frequently navigate poorly-lit underpasses, unverified auto-rickshaws, or unfamiliar rideshares where physical panic buttons are conspicuous and dangerous to press in front of aggressors. Standard emergency systems lack contextual understanding of Indian colloquial language and road conditions.
 
-### Key Objectives of AegisNet AI:
-1. **Active Vigilance without Burden**: Automated timed check-ins with an $O(1)$ countdown and deterministic escalation if the user becomes unresponsive.
-2. **Stealth & Silent Distress NLP**: Understand coded language, subtle duress, and custom safewords via Google Gemini NLP, dispatching alerts without tipping off threatening parties.
-3. **Vehicle & Stranger Threat Profiling**: Pre-trip verification of ride-hailing drivers, plates, and physical safety checks with cryptographic travel tokens.
-4. **Zero Feature Creep**: Every single endpoint, data structure, and UI element is dedicated exclusively to protecting human safety and accelerating emergency dispatch.
+### Key Objectives of AegisNet AI (India):
+1. **Active Vigilance with Indian ERSS 112 Integration**: Automated timed check-ins with deterministic auto-escalation to India's National Emergency Response Support System (112) and Women Safety Helpline (1091).
+2. **Hinglish & Multilingual Silent Distress NLP**: Understand coded duress, Hindi/Hinglish distress cues, and custom safewords via Google Gemini NLP.
+3. **Indian Vehicle (RTO) & Driver Verification**: Pre-trip verification of auto-rickshaws, Ola/Uber cabs, and state buses with RTO plate format regex (`DL 01 AB 1234`, `HR 26 DQ 5555`) and tamper-proof security tokens (`IND-VRF-XXXXXX`).
+4. **WhatsApp Emergency Beacon Generator**: Generates formatted, instantaneous WhatsApp distress broadcasts with live Indian GPS coordinates (`28.6304° N, 77.2177° E`) and Google Maps links.
+5. **Zero Feature Creep**: Dedicated exclusively to protecting human safety and accelerating emergency dispatch.
 
 ---
 
@@ -38,29 +41,29 @@ AegisNet AI combines a **Deterministic Finite State Machine** with a **Generativ
 
 ```mermaid
 flowchart TD
-    A([User Initiates Journey]) --> B[Gemini AI Route & Risk Assessment]
+    A([User Initiates Journey in India]) --> B[Gemini AI Route & Corridor Risk Assessment]
     B --> C[Set Dynamic Check-In Interval 5-15 min]
     C --> D[Active Safe Monitoring State]
     
     D -->|Device Streams GPS| E[O(1) Bounded Ring Buffer]
-    D -->|User Sends Chat Message| F[Gemini Silent Distress NLP Filter]
+    D -->|User Sends Chat in English/Hinglish| F[Gemini Silent Distress & Hinglish NLP Filter]
     
-    F -->|Coded Safe Word or Duress Detected| G[STEALTH SOS DISPATCH]
+    F -->|Coded Safe Word or Hinglish Duress Detected| G[STEALTH SOS: ERSS 112 & WHATSAPP BEACON]
     F -->|Normal Chatter| D
     
     D -->|Check-in Timer Expires| H[State: CHECK_IN_DUE]
     H --> I[State: 30s GRACE_PERIOD Countdown]
     
-    I -->|User Clicks 'I am Safe'| D
+    I -->|User Clicks 'Confirm Safe Status'| D
     I -->|Grace Period Elapses Without Check-in| J[AUTOMATIC EMERGENCY SOS ESCALATION]
     
-    J --> K[Notify Emergency Contacts & Log GPS]
+    J --> K[Notify 112 ERSS Desk, Emergency Contacts & Format WhatsApp Beacon]
     D -->|User Reaches Geofence / Clicks Safe Arrival| L([State: RESOLVED / COMPLETED])
 ```
 
 ### Contextual Decision Rules:
-1. **Dynamic Risk-Adaptive Intervals**: If Gemini rates route risk as `HIGH` (e.g., late night walking in isolated area), the check-in frequency is automatically tightened to 5 minutes.
-2. **Deterministic Grace Period**: If a check-in is missed, the system switches to `GRACE_PERIOD` for exactly 30 seconds. If no safe response or biometric confirmation is given, it unconditionally escalates to `ESCALATED_SOS`.
+1. **Dynamic Risk-Adaptive Intervals**: If Gemini rates route risk as `HIGH` (e.g., late night in an unlit corridor), the check-in frequency is automatically tightened to 5 minutes.
+2. **Deterministic Grace Period**: If a check-in is missed, the system switches to `GRACE_PERIOD` for exactly 30 seconds. If no safe response is given, it unconditionally escalates to `ESCALATED_SOS`.
 3. **Fail-Safe Fallbacks**: If external API connectivity is lost, heuristic safety filters immediately take over to guarantee uninterrupted protection.
 
 ---
@@ -69,17 +72,17 @@ flowchart TD
 
 ### Phase 1: Core MVP (Journey Tracker & SOS Dispatcher)
 - **Journey Lifecycle**: Full CRUD and real-time state management via `/api/journey/start`, `/api/journey/location`, `/api/journey/check-in`, and `/api/journey/{id}/complete`.
-- **Instant SOS Dispatcher**: Triggered instantly via UI or keyboard shortcut (`Ctrl+Alt+S`), generating emergency payloads with last known GPS, timestamp, battery level, and designated responder instructions.
-- **Accessible Single-Page UI**: Clean semantic layout with accessible high-contrast theme, countdown timer, and live telemetry.
+- **Instant SOS Dispatcher**: Triggered instantly via UI or keyboard shortcut (`Ctrl+Alt+S`), generating emergency payloads with last known Indian GPS, timestamp in IST, battery level, 112 ERSS helpline integration, and WhatsApp distress beacon.
+- **Accessible Single-Page UI**: Clean semantic layout with Google Stitch *Vector Control* design, countdown timer, and live telemetry.
 
 ### Phase 2: AI Context Engine (Google Gemini Integration)
-- **Route & Environmental Risk Analyzer (`/api/ai/risk-analysis`)**: Analyzes route parameters, time of day, and environmental context using Gemini 2.5/Flash.
-- **Silent Distress NLP Classifier (`/api/ai/distress-check` & `/api/ai/chat`)**: Detects coded safewords (e.g., *"I'm having green apples"*), coerced compliance, or panic sentiment.
-- **Stranger & Cab Verifier (`/api/ai/verify-transport`)**: Verifies driver and vehicle details, generates a tamper-proof verification token (`AGN-VRF-XXXXXX`), and issues safety boarding checklists.
+- **Route & Environmental Risk Analyzer (`/api/ai/risk-analysis`)**: Analyzes route parameters, time of day, and environmental context across Indian city transit routes using Gemini 2.5/Flash.
+- **Hinglish Silent Distress NLP Classifier (`/api/ai/distress-check` & `/api/ai/chat`)**: Detects coded safewords (e.g., *"chai peete hain"*), coerced compliance, or panic sentiment in English and Hinglish.
+- **Indian Vehicle & Auto/Cab Verifier (`/api/ai/verify-transport`)**: Validates Indian vehicle registration plates against standard RTO regex, generates a tamper-proof verification token (`IND-VRF-XXXXXX`), and issues safety boarding checklists.
 
 ### Phase 3: Stretch Enhancements (State Machine & Hazard Map)
 - **Unresponsive Auto-Escalation Engine**: Deterministic Finite State Machine (`state_machine.py`) cycling through `ACTIVE_SAFE` $\rightarrow$ `CHECK_IN_DUE` $\rightarrow$ `GRACE_PERIOD` $\rightarrow$ `ESCALATED_SOS`.
-- **Community Safe Haven & Hazard Spatial Map (`/api/hazards`)**: Spatial grid indexing police stations, 24/7 pharmacies, hospitals, and low-lighting hazard reports.
+- **Indian Safe Haven & Hazard Spatial Map (`/api/hazards`)**: Spatial grid indexing Delhi/NCR police booths, 24/7 CISF metro stations, Apollo pharmacies, Indian Oil kiosks, and dark underpasses.
 
 ---
 

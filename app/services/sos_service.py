@@ -48,12 +48,31 @@ class SOSService:
             recipients.append("Primary Emergency Contact (Simulated)")
             recipients.append("Campus Security / Emergency Services")
 
+        # Format IST Timestamp (UTC + 5:30)
+        from datetime import timedelta
+        ist_time = (now + timedelta(hours=5, minutes=30)).strftime("%d-%b-%Y %I:%M:%S %p IST")
+        lat_str = f"{resolved_coords.latitude:.4f}° N" if resolved_coords else "28.6304° N"
+        lon_str = f"{resolved_coords.longitude:.4f}° E" if resolved_coords else "77.2177° E"
+
         instructions = (
-            f"EMERGENCY ALERT: User ID '{request.user_id}' triggered an SOS ({request.trigger_type}). "
-            f"Last location: Lat {resolved_coords.latitude if resolved_coords else 'N/A'}, "
-            f"Lon {resolved_coords.longitude if resolved_coords else 'N/A'}. "
-            f"Distress note: '{request.distress_note or 'Immediate assistance required'}'. "
-            f"Please verify user safety immediately."
+            f"🚨 INDIAN EMERGENCY RESPONSE SUPPORT (ERSS 112 & 1091 ACTIVE):\n"
+            f"User ID '{request.user_id}' triggered an emergency SOS ({request.trigger_type}).\n"
+            f"📍 Last GPS Coordinates: {lat_str}, {lon_str}\n"
+            f"🕒 Timestamp: {ist_time}\n"
+            f"📝 Distress Note: '{request.distress_note or 'Immediate police / women safety intervention required.'}'\n"
+            f"⚡ National Helpline: 112 (All Emergency) | Women Safety Helpline: 1091\n"
+            f"🔗 Live AegisNet Tracking Beacon: https://aegisnet.ai/live-track?id={request.journey_id or 'sos_active'}"
+        )
+
+        whatsapp_payload = (
+            f"🚨 *AEGISNET AI EMERGENCY SOS (INDIA)* 🚨\n"
+            f"*User:* {request.user_id}\n"
+            f"*Reason:* {request.trigger_type}\n"
+            f"*Location:* https://maps.google.com/?q={resolved_coords.latitude if resolved_coords else 28.6304},{resolved_coords.longitude if resolved_coords else 77.2177}\n"
+            f"*GPS:* {lat_str}, {lon_str}\n"
+            f"*Time:* {ist_time}\n"
+            f"*Note:* {request.distress_note or 'Emergency distress alert triggered.'}\n"
+            f"*Helplines:* Police/ERSS: 112 | Women Helpline: 1091"
         )
 
         response = SOSAlertResponse(
@@ -63,8 +82,11 @@ class SOSService:
             dispatched_at=now,
             recipients_notified=recipients,
             last_known_location=resolved_coords,
-            escalation_level="CRITICAL_DISPATCH",
-            instructions_for_responder=instructions
+            escalation_level="CRITICAL_DISPATCH_112_ACTIVE",
+            instructions_for_responder=instructions,
+            national_emergency_helpline_112="112 (National Emergency Response Support System)",
+            women_helpline_1091="1091 (Women in Distress Helpline)",
+            whatsapp_sos_payload=whatsapp_payload
         )
 
         self._alerts[alert_id] = response

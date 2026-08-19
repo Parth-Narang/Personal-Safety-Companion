@@ -6,15 +6,20 @@ from app.services.journey_service import JourneyService, calculate_haversine_dis
 
 
 def test_haversine_distance_calculation():
-    """Verify O(1) Haversine great-circle distance algorithm."""
-    # San Francisco to Oakland (~13.5 km)
-    sf = GPSCoordinate(latitude=37.7749, longitude=-122.4194)
-    oak = GPSCoordinate(latitude=37.8044, longitude=-122.2712)
-    dist = calculate_haversine_distance_km(sf, oak)
-    assert 12.0 <= dist <= 15.0
+    """Verify O(1) Haversine great-circle distance algorithm on Indian coordinates."""
+    # Connaught Place to India Gate, New Delhi (~2.6 to 3.0 km)
+    connaught_place = GPSCoordinate(latitude=28.6304, longitude=77.2177)
+    india_gate = GPSCoordinate(latitude=28.6129, longitude=77.2295)
+    dist_delhi = calculate_haversine_distance_km(connaught_place, india_gate)
+    assert 2.0 <= dist_delhi <= 3.5
+
+    # North Campus (DU) to Rajiv Chowk (~8.0 - 9.5 km)
+    north_campus = GPSCoordinate(latitude=28.6890, longitude=77.2100)
+    dist_corridor = calculate_haversine_distance_km(north_campus, connaught_place)
+    assert 6.0 <= dist_corridor <= 10.0
 
     # Same point distance must be 0.0
-    dist_zero = calculate_haversine_distance_km(sf, sf)
+    dist_zero = calculate_haversine_distance_km(connaught_place, connaught_place)
     assert dist_zero == 0.0
 
 

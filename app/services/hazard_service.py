@@ -110,13 +110,15 @@ class HazardService:
         return list(self._all_hazards.values())
 
     def _seed_default_locations(self):
-        """Seed sample safe havens and caution zones for immediate demo usability."""
+        """Seed verified Indian safe havens and caution zones for immediate demo usability."""
         sample_data = [
-            (HazardType.SAFE_HAVEN, 28.6139, 77.2090, "Central Metro Police Safe Station (24/7 Verified)"),
-            (HazardType.SAFE_HAVEN, 37.7749, -122.4194, "City Central Hospital 24/7 Emergency Wing"),
-            (HazardType.POOR_LIGHTING, 37.7800, -122.4150, "Underpass construction with defective streetlights"),
-            (HazardType.SAFE_HAVEN, 40.7128, -74.0060, "24-Hour Well-lit Pharmacy Safe Spot"),
-            (HazardType.ISOLATED_AREA, 40.7200, -73.9900, "Industrial stretch with low pedestrian traffic after 9 PM")
+            (HazardType.SAFE_HAVEN, 28.6304, 77.2177, "Connaught Place Police Station / Women Helpdesk (112 Active)"),
+            (HazardType.SAFE_HAVEN, 28.6330, 77.2195, "Rajiv Chowk Metro Station — 24/7 CISF Security Post"),
+            (HazardType.SAFE_HAVEN, 28.6280, 77.2150, "24/7 Apollo Pharmacy & Emergency Medical Hub"),
+            (HazardType.SAFE_HAVEN, 28.6350, 77.2120, "Indian Oil 24/7 Well-Lit Fuel Station & Kiosk"),
+            (HazardType.POOR_LIGHTING, 28.6380, 77.2220, "Dimly Lit Underpass & Unmanned Crossing"),
+            (HazardType.SAFE_HAVEN, 28.6890, 77.2100, "North Campus University Safety Corridor & PCR Post"),
+            (HazardType.ISOLATED_AREA, 28.6450, 77.2300, "Isolated Ridge Road stretch with low visibility after 9 PM")
         ]
         for h_type, lat, lon, desc in sample_data:
             self.report_hazard(HazardReportRequest(
@@ -124,7 +126,7 @@ class HazardService:
                 latitude=lat,
                 longitude=lon,
                 description=desc,
-                reported_by="Aegis Community Verified"
+                reported_by="Aegis Community India Verified"
             ))
 
 

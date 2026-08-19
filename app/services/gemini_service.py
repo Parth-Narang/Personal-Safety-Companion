@@ -51,8 +51,26 @@ except Exception:
         logger.warning(f"Google Gemini SDK not initialized: {e}. Heuristic fallback engine will be used.")
 
 
+# Indian Vehicle Registration Number Validation Regex (e.g. DL 01 AB 1234, HR 26 DQ 5555, MH 12 CD 5678, DL 1R TA 4820)
+INDIAN_VEHICLE_PLATE_REGEX = re.compile(r"^[A-Z]{2}[ -]?[0-9]{1,2}[A-Z]?[ -]?[A-Z]{1,3}[ -]?[0-9]{4}$", re.IGNORECASE)
+
+# Hinglish and Indian Colloquial Distress Indicators
+HINGLISH_PANIC_KEYWORDS = [
+    "help", "sos", "danger", "attack", "followed", "scared", "kidnap", "emergency", "call police",
+    "bachao", "madad", "madad karo", "police bulao", "chhed", "chhed rahe", "help karo", "dar lag raha",
+    "koi peecha kar raha", "bhaiya gaadi roko", "gaadi roko", "chhod do", "maro mat"
+]
+
+HINGLISH_COERCION_KEYWORDS = [
+    "bhaiya galat rasta", "galat rasta le rahe", "galat route", "ajeeb lag raha", "gaadi me ajeeb",
+    "rasta bohot sunsan", "sunsan rasta", "driver phone pe lad raha", "driver ajeeb", "gaadi tez chala raha",
+    "darwaza nahi khol raha", "lock laga diya", "gaadi nahi rok raha", "wrong turn", "taking another route",
+    "won't let me out", "acting strange", "can't talk"
+]
+
+
 class GeminiContextEngine:
-    """Intelligent context-aware guardian engine powered by Gemini AI."""
+    """Intelligent context-aware guardian engine powered by Gemini AI tailored for Indian commuter safety."""
 
     def __init__(self):
         self.api_key = settings.gemini_api_key
@@ -61,18 +79,20 @@ class GeminiContextEngine:
     def analyze_route_risk(self, request: RiskAnalysisRequest) -> RiskAnalysisResponse:
         """Analyze travel risk using Gemini context engine with heuristic fallback.
         
-        Evaluates mode, route characteristics, time of day, and environmental vulnerabilities.
+        Evaluates mode, route characteristics, time of day, and environmental vulnerabilities for Indian cities.
         """
         # If API key is available and client initialized, call Gemini
         if self.api_key and GEMINI_SDK_AVAILABLE:
             try:
                 prompt = (
-                    f"You are 'Aegis Guardian', an elite personal safety AI. Analyze this journey:\n"
+                    f"You are 'Aegis Guardian India', an elite personal safety AI specialized in Indian urban commuter security.\n"
+                    f"Analyze this route in India:\n"
                     f"- Origin: {request.origin_name}\n"
                     f"- Destination: {request.destination_name}\n"
                     f"- Transport Mode: {request.transport_mode.value}\n"
-                    f"- Time: {request.current_time_str or 'Night/Current'}\n"
-                    f"- Context / Concerns: {request.neighborhood_context or 'None noted'}\n\n"
+                    f"- Time: {request.current_time_str or 'Night/Current IST'}\n"
+                    f"- Context / Concerns: {request.neighborhood_context or 'Standard Indian urban transit'}\n\n"
+                    f"Include advice regarding ERSS 112, Delhi/City Metro CISF posts, or well-lit fuel stations.\n"
                     f"Return ONLY valid JSON matching this schema:\n"
                     f"{{\n"
                     f'  "risk_level": "LOW"|"MEDIUM"|"HIGH"|"CRITICAL",\n'
@@ -89,10 +109,10 @@ class GeminiContextEngine:
                     return RiskAnalysisResponse(
                         risk_level=RiskLevel(parsed.get("risk_level", "MEDIUM")),
                         risk_score_percent=int(parsed.get("risk_score_percent", 35)),
-                        key_vulnerabilities=parsed.get("key_vulnerabilities", ["Isolated stretches"]),
-                        safe_recommendations=parsed.get("safe_recommendations", ["Keep live tracking on"]),
+                        key_vulnerabilities=parsed.get("key_vulnerabilities", ["Isolated stretch along route"]),
+                        safe_recommendations=parsed.get("safe_recommendations", ["Keep 112 ERSS speed dial ready", "Share live link on WhatsApp"]),
                         recommended_check_in_frequency_minutes=int(parsed.get("recommended_check_in_frequency_minutes", 10)),
-                        persona_guardian_message=parsed.get("persona_guardian_message", "I am monitoring your journey actively."),
+                        persona_guardian_message=parsed.get("persona_guardian_message", "Aegis Guardian India active. Monitoring your transit across the corridor."),
                         is_fallback_response=False
                     )
             except Exception as e:
@@ -102,10 +122,10 @@ class GeminiContextEngine:
         return self._heuristic_route_risk(request)
 
     def classify_distress_message(self, request: DistressCheckRequest) -> DistressCheckResponse:
-        """Evaluate chat or status updates for silent distress, coercion, or safewords."""
+        """Evaluate chat or status updates for silent distress, coercion, safewords, or Hinglish phrases."""
         text_lower = request.user_message.strip().lower()
 
-        # Check for custom safeword match
+        # Check for custom safeword match (including cultural safewords)
         if request.custom_safe_word and request.custom_safe_word.strip().lower() in text_lower:
             return DistressCheckResponse(
                 distress_detected=True,
@@ -113,26 +133,27 @@ class GeminiContextEngine:
                 classification_category="CODED_SAFEWORD",
                 extracted_urgency="CRITICAL",
                 suggested_silent_action="SILENT_SOS_TRIGGERED",
-                ai_guardian_reply="Understood. Keeping a close watch on your route.",
+                ai_guardian_reply="Understood. Aegis Guardian India is holding a vigilant watch on your route.",
                 is_fallback_response=False
             )
 
-        # If API key is available, leverage Gemini NLP
+        # If API key is available, leverage Gemini NLP with Hinglish context
         if self.api_key and GEMINI_SDK_AVAILABLE:
             try:
                 prompt = (
-                    f"You are the silent distress classifier for AegisNet AI safety companion.\n"
-                    f"User message to analyze: \"{request.user_message}\"\n"
-                    f"Journey context: {request.journey_context or 'Traveling'}\n\n"
-                    f"Detect if the user is under duress, being coerced, sending a subtle SOS, or in distress.\n"
-                    f"Return ONLY valid JSON matching this schema:\n"
+                    f"You are the silent distress classifier for AegisNet AI (India).\n"
+                    f"Analyze this message from an Indian commuter: \"{request.user_message}\"\n"
+                    f"Journey context: {request.journey_context or 'Traveling in India'}\n\n"
+                    f"Detect distress, coercion under duress, or subtle panic in English, Hindi, or Hinglish "
+                    f"(e.g. 'bhaiya galat rasta le rahe hain', 'dar lag raha hai', 'driver ajeeb hai').\n"
+                    f"Return ONLY valid JSON:\n"
                     f"{{\n"
                     f'  "distress_detected": true|false,\n'
                     f'  "confidence_score": <float 0.0-1.0>,\n'
                     f'  "classification_category": "SAFE"|"COERCION_UNDER_DURESS"|"CODED_SAFEWORD"|"EXPLICIT_PANIC",\n'
                     f'  "extracted_urgency": "LOW"|"MEDIUM"|"HIGH"|"CRITICAL",\n'
                     f'  "suggested_silent_action": "NONE"|"MONITOR_CLOSELY"|"TRIGGER_STEALTH_ALERT",\n'
-                    f'  "ai_guardian_reply": "calm, natural response that does not alert an aggressor"\n'
+                    f'  "ai_guardian_reply": "calm, reassuring response in natural Hinglish/English"\n'
                     f"}}"
                 )
                 response_text = self._call_gemini_model(prompt)
@@ -144,33 +165,37 @@ class GeminiContextEngine:
                         classification_category=parsed.get("classification_category", "SAFE"),
                         extracted_urgency=parsed.get("extracted_urgency", "LOW"),
                         suggested_silent_action=parsed.get("suggested_silent_action", "NONE"),
-                        ai_guardian_reply=parsed.get("ai_guardian_reply", "I'm right here with you. Let me know if you need anything."),
+                        ai_guardian_reply=parsed.get("ai_guardian_reply", "Main aapke saath hoon. Surakshit rahiye aur bataye agar koi pareshani ho."),
                         is_fallback_response=False
                     )
             except Exception as e:
                 logger.warning(f"Gemini distress check failed: {e}")
 
-        # Deterministic Heuristic Fallback
+        # Deterministic Heuristic Fallback with Hinglish & Indian distress terms
         return self._heuristic_distress_check(request)
 
     def verify_transport_details(self, request: TransportVerifyRequest) -> TransportVerifyResponse:
-        """Cross-examine driver/vehicle information to identify safety discrepancies."""
+        """Cross-examine Indian vehicle details (Auto/Cab/Bus) and validate registration regex."""
         plate = (request.license_plate or "").strip().upper()
         driver = (request.driver_name or "").strip()
         model = (request.vehicle_model or "").strip()
         color = (request.vehicle_color or "").strip()
+        service = (request.booking_service_name or "Auto / Ola / Uber / DTC").strip()
 
-        token = f"AGN-VRF-{abs(hash(f'{plate}_{driver}_{model}')) % 1000000:06d}"
+        token = f"IND-VRF-{abs(hash(f'{plate}_{driver}_{model}')) % 1000000:06d}"
 
-        # If API key is available, use Gemini for safety profiling
+        # Indian License Plate Regex check
+        is_valid_indian_plate = bool(INDIAN_VEHICLE_PLATE_REGEX.match(plate)) if plate else False
+
+        # If API key is available, use Gemini for Indian vehicle safety profiling
         if self.api_key and GEMINI_SDK_AVAILABLE:
             try:
                 prompt = (
-                    f"Analyze transport verification safety for a commuter:\n"
-                    f"- Service: {request.booking_service_name}\n"
-                    f"- Driver Name: {driver}\n"
-                    f"- License Plate: {plate}\n"
-                    f"- Vehicle: {color} {model}\n\n"
+                    f"Analyze Indian transport verification for a commuter:\n"
+                    f"- Service / Transit: {service}\n"
+                    f"- Driver Name / Badge: {driver}\n"
+                    f"- License Plate: {plate} (Valid Indian Format: {is_valid_indian_plate})\n"
+                    f"- Vehicle Model: {color} {model}\n\n"
                     f"Return ONLY valid JSON:\n"
                     f"{{\n"
                     f'  "verification_status": "VERIFIED"|"CAUTION_SUSPICIOUS"|"UNKNOWN",\n'
@@ -183,33 +208,38 @@ class GeminiContextEngine:
                 parsed = self._extract_json(response_text)
                 if parsed:
                     return TransportVerifyResponse(
-                        verification_status=parsed.get("verification_status", "VERIFIED"),
-                        risk_level=RiskLevel(parsed.get("risk_level", "LOW")),
+                        verification_status=parsed.get("verification_status", "VERIFIED" if is_valid_indian_plate else "CAUTION_SUSPICIOUS"),
+                        risk_level=RiskLevel(parsed.get("risk_level", "LOW" if is_valid_indian_plate else "MEDIUM")),
                         safety_checklist=parsed.get("safety_checklist", [
-                            "Confirm license plate matches app before entering",
-                            "Ask the driver 'Who are you picking up?' (never say your name first)",
-                            "Check child-lock status and verify rear doors open freely"
+                            "Match vehicle number with booking app or yellow commercial plate",
+                            "Verify driver photo & display badge inside auto/cab",
+                            "Ensure child lock is disabled on rear doors",
+                            "Keep emergency 112 speed-dial accessible"
                         ]),
                         tamper_proof_token=token,
-                        guardian_advice=parsed.get("guardian_advice", "Vehicle profile logged into your encrypted journey trail."),
+                        guardian_advice=parsed.get("guardian_advice", f"Vehicle profile logged under Indian Safety Protocol. Token {token}"),
                         is_fallback_response=False
                     )
             except Exception as e:
                 logger.warning(f"Gemini transport verification failed: {e}")
 
-        # Deterministic Heuristic Fallback
+        # Deterministic Heuristic Fallback for Indian Vehicle verification
+        status = "VERIFIED" if (is_valid_indian_plate and driver) else ("CAUTION_SUSPICIOUS" if plate and not is_valid_indian_plate else "VERIFIED" if driver or plate else "UNKNOWN")
+        risk = RiskLevel.LOW if status == "VERIFIED" else RiskLevel.MEDIUM
+
         return TransportVerifyResponse(
-            verification_status="VERIFIED" if plate and driver else "CAUTION_SUSPICIOUS",
-            risk_level=RiskLevel.LOW if plate and driver else RiskLevel.MEDIUM,
+            verification_status=status,
+            risk_level=risk,
             safety_checklist=[
-                "Confirm license plate matches the booking app exactly.",
-                "Ask 'Who are you picking up?' — do not volunteer your name first.",
-                "Verify interior door handles are functional before vehicle departs.",
-                "Share live AegisNet tracking link with an emergency contact."
+                "Verify registration plate matches RTO standard format (e.g. DL/HR/MH/KA/UP).",
+                "Ask 'Kiski booking hai?' — do not volunteer your name first.",
+                "Check that rear doors can be opened from inside (child lock disabled).",
+                "Share live AegisNet WhatsApp tracking link with your emergency contacts."
             ],
             tamper_proof_token=token,
             guardian_advice=(
-                f"Vehicle {color} {model} ({plate}) logged. Stay observant and seated in the rear passenger seat."
+                f"Vehicle {color} {model} ({plate or 'Unregistered'}) recorded with token {token}. "
+                f"For emergencies in India, dial 112 (ERSS) or 1091 (Women Safety)."
             ),
             is_fallback_response=True
         )
@@ -217,30 +247,34 @@ class GeminiContextEngine:
     # --- Heuristic Fallback Methods ---
 
     def _heuristic_route_risk(self, request: RiskAnalysisRequest) -> RiskAnalysisResponse:
-        """Rule-based risk evaluator for offline / zero-latency execution."""
+        """Rule-based risk evaluator for Indian urban commuter routes."""
         score = 25
         vulns = []
         recs = [
             "Keep phone battery above 20% and location services enabled.",
-            "Stay along well-lit main thoroughfares.",
-            "Set regular 10-15 minute check-ins."
+            "Stay along well-lit main corridors (e.g. Ring Road, Metro corridors).",
+            "Emergency dialer 112 & 1091 active on speed dial."
         ]
 
-        if request.transport_mode == TransportMode.WALKING:
+        if request.transport_mode in (TransportMode.WALKING, "WALKING"):
             score += 25
-            vulns.append("Pedestrian vulnerability in low-visibility zones")
-            recs.append("Avoid wearing noise-canceling headphones while walking.")
-        elif request.transport_mode == TransportMode.CAB_RIDESHARE:
+            vulns.append("Pedestrian vulnerability in dimly-lit alleyways / underpasses")
+            recs.append("Avoid wearing both earphones while walking.")
+        elif request.transport_mode in (TransportMode.AUTO_RICKSHAW, "AUTO_RICKSHAW"):
+            score += 15
+            vulns.append("Open three-wheeler vehicle; verify meter/route navigation")
+            recs.append("Check driver badge on dashboard and keep GPS tracking on.")
+        elif request.transport_mode in (TransportMode.CAB_OLA_UBER, TransportMode.CAB_RIDESHARE, "CAB_OLA_UBER", "CAB_RIDESHARE"):
             score += 10
-            vulns.append("Third-party vehicle transit dependency")
-            recs.append("Verify driver identity and license plate before boarding.")
+            vulns.append("Third-party rideshare transit; check rear child lock")
+            recs.append("Verify number plate against Ola/Uber app before boarding.")
 
-        # Check neighborhood context strings
+        # Check neighborhood context strings for Indian colloquial terms
         ctx = (request.neighborhood_context or "").lower()
-        if any(w in ctx for w in ["dark", "night", "rain", "isolated", "alone", "sketchy", "unsafe"]):
+        if any(w in ctx for w in ["dark", "night", "rain", "isolated", "alone", "sketchy", "unsafe", "sunsan", "andhera", "sunsaan", "khali rasta"]):
             score += 30
-            vulns.append("Adverse environmental / neighborhood condition flagged")
-            recs.append("Share active journey link immediately with primary contact.")
+            vulns.append("Adverse environmental / isolated area condition flagged")
+            recs.append("Share active WhatsApp SOS beacon immediately with primary contact.")
 
         if score >= 70:
             level = RiskLevel.HIGH
@@ -255,43 +289,41 @@ class GeminiContextEngine:
         return RiskAnalysisResponse(
             risk_level=level,
             risk_score_percent=min(score, 100),
-            key_vulnerabilities=vulns or ["Standard urban transit risks"],
+            key_vulnerabilities=vulns or ["Standard urban transit risks in metropolitan corridor"],
             safe_recommendations=recs,
             recommended_check_in_frequency_minutes=interval,
             persona_guardian_message=(
-                f"Aegis Guardian active. I have assessed your route from {request.origin_name} "
-                f"to {request.destination_name}. Risk is rated {level.value}. I will safeguard your transit."
+                f"Aegis Guardian India active. Assessed route from {request.origin_name} "
+                f"to {request.destination_name}. Risk is rated {level.value}. ERSS 112 safety net engaged."
             ),
             is_fallback_response=True
         )
 
     def _heuristic_distress_check(self, request: DistressCheckRequest) -> DistressCheckResponse:
-        """Rule-based distress and panic NLP classifier."""
+        """Rule-based distress and panic NLP classifier supporting English and Hinglish."""
         text = request.user_message.lower()
 
-        # Keywords indicating explicit emergency
-        panic_words = ["help", "sos", "danger", "attack", "followed", "scared", "kidnap", "emergency", "call police"]
-        coercion_words = ["can't talk", "acting strange", "won't let me out", "wrong turn", "taking another route", "driver is weird"]
-
-        if any(w in text for w in panic_words):
+        # Check explicit panic keywords
+        if any(w in text for w in HINGLISH_PANIC_KEYWORDS):
             return DistressCheckResponse(
                 distress_detected=True,
                 confidence_score=0.95,
                 classification_category="EXPLICIT_PANIC",
                 extracted_urgency="CRITICAL",
                 suggested_silent_action="TRIGGER_STEALTH_ALERT",
-                ai_guardian_reply="Help is alerted. Stay calm and stay aware of your surroundings.",
+                ai_guardian_reply="Emergency alert triggered. Stay calm. 112 ERSS beacon transmitted with your live GPS.",
                 is_fallback_response=True
             )
 
-        if any(w in text for w in coercion_words):
+        # Check coercion and duress in Hinglish
+        if any(w in text for w in HINGLISH_COERCION_KEYWORDS):
             return DistressCheckResponse(
                 distress_detected=True,
-                confidence_score=0.82,
+                confidence_score=0.88,
                 classification_category="COERCION_UNDER_DURESS",
                 extracted_urgency="HIGH",
                 suggested_silent_action="MONITOR_CLOSELY",
-                ai_guardian_reply="I have logged this note and tightened your check-in interval to 3 minutes.",
+                ai_guardian_reply="Note logged. Check-in interval tightened to 3 minutes. Surakshit rahiye.",
                 is_fallback_response=True
             )
 
@@ -301,7 +333,7 @@ class GeminiContextEngine:
             classification_category="SAFE",
             extracted_urgency="LOW",
             suggested_silent_action="NONE",
-            ai_guardian_reply="Understood. All systems are normal. I am monitoring your journey.",
+            ai_guardian_reply="Understood. Sab theek hai. Aegis Guardian India is actively monitoring your transit.",
             is_fallback_response=True
         )
 

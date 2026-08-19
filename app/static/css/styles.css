@@ -774,6 +774,80 @@ kbd {
     font-family: var(--font-mono);
 }
 
+.badge-country {
+    font-size: 0.65rem;
+    padding: 0.15rem 0.45rem;
+    background: #1A1C23;
+    border: 1px solid var(--color-warning);
+    color: var(--color-warning);
+    margin-left: 0.35rem;
+    vertical-align: middle;
+}
+
+/* Indian Emergency Helplines Strip */
+.helplines-strip {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.4rem 0;
+    margin-top: 0.5rem;
+    border-top: 1px solid var(--border-module);
+    flex-wrap: wrap;
+}
+.helpline-label {
+    font-size: 0.65rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+}
+.helpline-badge {
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding: 0.2rem 0.5rem;
+    background: var(--bg-base);
+    border: 1px solid var(--border-module);
+    transition: all 0.15s ease;
+}
+.helpline-badge:hover {
+    border-color: var(--color-safe);
+    color: var(--color-safe);
+}
+.helpline-112 {
+    border-color: var(--color-danger);
+    color: #FFA4B0;
+    background: var(--color-danger-bg);
+}
+.helpline-112:hover {
+    background: var(--color-danger);
+    color: var(--bg-base);
+}
+
+/* Quick Prompt Chips */
+.quick-chips-row {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: 0.6rem;
+    flex-wrap: wrap;
+}
+.btn-chip {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 0.25rem 0.5rem;
+    background: var(--bg-base);
+    border: 1px solid var(--border-module);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.btn-chip:hover {
+    border-color: var(--color-primary-accent);
+    color: var(--text-primary);
+    background: var(--bg-surface-high);
+}
+
 .hidden {
     display: none !important;
 }

@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AegisNet AI Safety Command Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed": "#151b2b",
+                        "secondary-fixed-dim": "#c0c6dc",
+                        "on-tertiary": "#68001a",
+                        "primary-fixed-dim": "#c7c6cd",
+                        "on-primary-fixed": "#1a1b21",
+                        "outline": "#919095",
+                        "surface-bright": "#38393a",
+                        "on-error-container": "#ffdad6",
+                        "on-tertiary-container": "#e9254d",
+                        "on-secondary": "#2a3041",
+                        "on-secondary-fixed-variant": "#404658",
+                        "surface": "#121415",
+                        "secondary": "#c0c6dc",
+                        "secondary-container": "#43495b",
+                        "on-primary": "#2f3036",
+                        "on-error": "#690005",
+                        "surface-variant": "#333536",
+                        "tertiary-container": "#200003",
+                        "on-background": "#e2e2e3",
+                        "background": "#121415",
+                        "tertiary": "#ffb3b6",
+                        "outline-variant": "#46464b",
+                        "on-surface": "#e2e2e3",
+                        "surface-dim": "#121415",
+                        "surface-container-low": "#1a1c1d",
+                        "inverse-primary": "#5e5e64",
+                        "surface-container": "#1e2021",
+                        "on-surface-variant": "#c7c6cb",
+                        "error-container": "#93000a",
+                        "surface-container-highest": "#333536",
+                        "tertiary-fixed-dim": "#ffb3b6",
+                        "on-secondary-container": "#b2b8ce",
+                        "primary": "#c7c6cd",
+                        "surface-container-lowest": "#0c0e0f",
+                        "on-tertiary-fixed": "#40000c",
+                        "on-primary-container": "#797980",
+                        "secondary-fixed": "#dce2f9",
+                        "inverse-surface": "#e2e2e3",
+                        "surface-tint": "#c7c6cd",
+                        "tertiary-fixed": "#ffdada",
+                        "primary-container": "#090a0f",
+                        "error": "#ffb4ab",
+                        "on-tertiary-fixed-variant": "#920028",
+                        "primary-fixed": "#e3e1e9",
+                        "inverse-on-surface": "#2f3132",
+                        "on-primary-fixed-variant": "#46464c",
+                        "surface-container-high": "#282a2b"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0px",
+                        "lg": "0px",
+                        "xl": "0px",
+                        "full": "0px"
+                    },
+                    "spacing": {
+                        "stack-tight": "4px",
+                        "stack-base": "8px",
+                        "margin": "24px",
+                        "gutter": "16px",
+                        "unit": "4px",
+                        "container-padding": "12px"
+                    },
+                    "fontFamily": {
+                        "label-caps": ["JetBrains Mono"],
+                        "display-telemetry": ["JetBrains Mono"],
+                        "label-sm": ["JetBrains Mono"],
+                        "headline-md": ["JetBrains Mono"],
+                        "headline-lg": ["JetBrains Mono"],
+                        "code-sm": ["JetBrains Mono"],
+                        "body-lg": ["JetBrains Mono"],
+                        "body-md": ["JetBrains Mono"]
+                    },
+                    "fontSize": {
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.08em", "fontWeight": "700" }],
+                        "display-telemetry": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+                        "headline-md": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+                        "code-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #090A0F;
+            color: #e2e2e3;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        /* Tactical Utility Classes */
+        .module-border {
+            border: 1px solid #262C3D;
+        }
+        .module-bg {
+            background-color: #131620;
+        }
+        
+        .pulse-danger {
+            animation: pulse-danger-border 1s infinite alternate;
+        }
+        
+        @keyframes pulse-danger-border {
+            from { border-color: #E11D48; }
+            to { border-color: #090A0F; }
+        }
+        
+        .input-tactical {
+            background-color: #090A0F;
+            border: 1px solid #262C3D;
+            color: #e2e2e3;
+            transition: border-color 0.2s;
+        }
+        
+        .input-tactical:focus {
+            outline: none;
+            border-color: #F4F4F5;
+        }
+        
+        .btn-tactical {
+            background-color: #262C3D;
+            color: #F4F4F5;
+            transition: background-color 0.2s;
+        }
+        
+        .btn-tactical:hover {
+            background-color: #333536;
+        }
+        
+        .btn-danger {
+            background-color: #262C3D;
+            border: 1px solid #E11D48;
+            color: #F4F4F5;
+            transition: all 0.2s;
+        }
+        
+        .btn-danger:hover {
+            background-color: #E11D48;
+            color: #090A0F;
+        }
+        
+        .status-chip-safe {
+            border: 1px solid #10B981;
+            background-color: rgba(16, 185, 129, 0.1);
+            color: #10B981;
+        }
+        
+        .status-chip-warn {
+            border: 1px solid #F59E0B;
+            background-color: rgba(245, 158, 11, 0.1);
+            color: #F59E0B;
+        }
+        
+        /* Custom Scrollbar for Terminal */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090A0F; 
+            border-left: 1px solid #262C3D;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #262C3D; 
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #46464b; 
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+<!-- TopNav - Shared Component Execution -->
+<header class="fixed top-0 w-full z-50 flex items-center justify-between px-margin h-16 bg-surface border-b border-outline-variant">
+<div class="flex items-center gap-stack-base">
+<span class="material-symbols-outlined text-primary" data-icon="shield" style="font-variation-settings: 'FILL' 1;">shield</span>
+<div class="flex flex-col">
+<span class="font-headline-lg text-headline-lg font-bold text-primary tracking-tighter uppercase">AEGISNET AI</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">TACTICAL SAFETY ESCORT • V2.5</span>
+</div>
+</div>
+<nav class="hidden md:flex items-center gap-gutter h-full">
+<a class="h-full flex items-center px-2 text-on-surface-variant font-label-caps hover:bg-surface-container-highest hover:text-on-surface transition-colors uppercase" href="#">TELEMETRY</a>
+<a class="h-full flex items-center px-2 text-primary border-b border-primary font-bold hover:bg-surface-container-highest hover:text-on-surface transition-colors uppercase" href="#" style="transform: scale(0.98);">MISSION</a>
+<a class="h-full flex items-center px-2 text-on-surface-variant font-label-caps hover:bg-surface-container-highest hover:text-on-surface transition-colors uppercase" href="#">INTEL</a>
+<a class="h-full flex items-center px-2 text-on-surface-variant font-label-caps hover:bg-surface-container-highest hover:text-on-surface transition-colors uppercase" href="#">ARCHIVE</a>
+</nav>
+<div class="flex items-center gap-gutter">
+<div class="hidden lg:flex items-center gap-2">
+<span class="h-2 w-2 bg-green-500 rounded-full animate-pulse"></span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">GPS: 34.0522 N, 118.2437 W</span>
+</div>
+<button class="btn-danger font-label-caps text-label-caps px-4 py-2 uppercase flex items-center gap-2" id="btn-instant-sos">
+<span class="material-symbols-outlined" data-icon="warning">warning</span>
+                TRIGGER INSTANT SOS
+            </button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow pt-24 px-margin pb-margin">
+<div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Left Column (60%) -->
+<div class="lg:col-span-7 flex flex-col gap-gutter">
+<!-- Journey Dispatch Module -->
+<section class="module-bg module-border p-container-padding flex flex-col gap-stack-base">
+<header class="border-b border-outline-variant pb-stack-tight flex justify-between items-center">
+<h2 class="font-label-caps text-label-caps uppercase text-primary" id="journey-tracker-heading">Journey Dispatch &amp; Check-In Protocol</h2>
+<span class="status-chip-safe font-label-caps text-label-caps px-2 py-1 uppercase">SYSTEM READY</span>
+</header>
+<form class="grid grid-cols-1 md:grid-cols-2 gap-stack-base mt-2" id="journey-form">
+<div class="flex flex-col gap-stack-tight">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase" for="input-origin">Origin Coordinates/Location</label>
+<input class="input-tactical font-code-sm text-code-sm p-2 w-full" id="input-origin" placeholder="e.g. 742 Evergreen Terrace" type="text"/>
+</div>
+<div class="flex flex-col gap-stack-tight">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase" for="input-destination">Destination Coordinates/Location</label>
+<input class="input-tactical font-code-sm text-code-sm p-2 w-full" id="input-destination" placeholder="e.g. Sector 7G" type="text"/>
+</div>
+<div class="flex flex-col gap-stack-tight">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase" for="select-mode">Transit Mode</label>
+<select class="input-tactical font-code-sm text-code-sm p-2 w-full appearance-none" id="select-mode">
+<option>WALKING</option>
+<option>PUBLIC_TRANSIT</option>
+<option>RIDESHARE</option>
+<option>PERSONAL_VEHICLE</option>
+</select>
+</div>
+<div class="flex flex-col gap-stack-tight">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase" for="input-checkin-interval">Ping Interval (Minutes)</label>
+<input class="input-tactical font-code-sm text-code-sm p-2 w-full" id="input-checkin-interval" max="60" min="5" type="number" value="15"/>
+</div>
+<div class="flex flex-col gap-stack-tight md:col-span-2 border-t border-outline-variant pt-stack-base mt-stack-tight">
+<label class="font-label-sm text-label-sm text-error uppercase" for="input-safeword">Duress Safeword (Encrypted)</label>
+<input class="input-tactical font-code-sm text-code-sm p-2 w-full border-error-container" id="input-safeword" placeholder="••••••••" type="password"/>
+</div>
+<div class="md:col-span-2 flex gap-stack-base justify-end mt-4">
+<button class="btn-tactical font-label-caps text-label-caps px-4 py-2 uppercase border border-outline-variant" id="btn-assess-risk" type="button">
+                                ANALYZE ROUTE RISK
+                            </button>
+<button class="btn-tactical font-label-caps text-label-caps px-4 py-2 uppercase border border-primary text-primary" id="btn-start-journey" type="button">
+                                INITIALIZE PROTOCOL
+                            </button>
+</div>
+</form>
+</section>
+<!-- Active Journey HUD (Hidden by default, shown for structure) -->
+<section class="module-bg module-border p-container-padding flex flex-col gap-stack-base hidden" id="active-journey-panel">
+<header class="border-b border-outline-variant pb-stack-tight flex justify-between items-center">
+<h2 class="font-label-caps text-label-caps uppercase text-primary">Active Telemetry Feed</h2>
+<span class="status-chip-warn font-label-caps text-label-caps px-2 py-1 uppercase animate-pulse">MONITORING</span>
+</header>
+<!-- Countdown Display -->
+<div class="flex flex-col items-center justify-center py-margin border-b border-outline-variant">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase mb-2">NEXT MANDATORY CHECK-IN</span>
+<div class="font-display-telemetry text-display-telemetry text-on-surface tracking-tighter" id="timer-countdown">14:59</div>
+<!-- Slim Progress Track -->
+<div class="w-full h-1 bg-surface mt-4 module-border overflow-hidden">
+<div class="h-full bg-primary" id="timer-progress-fill" style="width: 100%;"></div>
+</div>
+</div>
+<div class="hidden bg-error-container border border-error p-stack-base flex items-center gap-stack-base text-on-error-container mt-stack-base" id="grace-period-banner">
+<span class="material-symbols-outlined" data-icon="timer">timer</span>
+<span class="font-code-sm text-code-sm uppercase">GRACE PERIOD ACTIVE. VERIFY STATUS IMMEDIATELY TO ABORT SOS ESCALATION.</span>
+</div>
+<!-- Telemetry Bar -->
+<div class="grid grid-cols-3 gap-stack-tight border-b border-outline-variant pb-stack-base">
+<div class="flex flex-col border-r border-outline-variant pr-stack-tight">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Waypoints</span>
+<span class="font-code-sm text-code-sm" id="telemetry-coords-count">4/12 RECORDED</span>
+</div>
+<div class="flex flex-col border-r border-outline-variant px-stack-tight">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Current Vector</span>
+<span class="font-code-sm text-code-sm" id="telemetry-lat-lon">37.7749°N, 122.4194°W</span>
+</div>
+<div class="flex flex-col pl-stack-tight">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Est. Distance</span>
+<span class="font-code-sm text-code-sm" id="telemetry-dist-km">2.4 KM REMAINING</span>
+</div>
+</div>
+<div class="flex gap-stack-base mt-2">
+<button class="flex-1 btn-tactical font-label-caps text-label-caps py-3 uppercase border border-primary text-primary" id="btn-check-in-now">
+                            CONFIRM SAFE STATUS
+                        </button>
+<button class="flex-1 btn-tactical font-label-caps text-label-caps py-3 uppercase border border-outline-variant text-on-surface-variant" id="btn-complete-journey">
+                            END MISSION
+                        </button>
+</div>
+</section>
+<!-- Map Placeholder Image (Using Bento Grid Layout concept) -->
+<section class="module-bg module-border h-64 relative overflow-hidden flex flex-col group">
+<div class="absolute top-2 left-2 z-10 module-bg module-border px-2 py-1 flex items-center gap-1 opacity-80">
+<span class="material-symbols-outlined text-[14px]" data-icon="satellite">satellite</span>
+<span class="font-label-caps text-[10px] uppercase">SAT-UPLINK ACTIVE</span>
+</div>
+<img class="w-full h-full object-cover opacity-60 grayscale group-hover:grayscale-0 transition-all duration-500" data-alt="A highly detailed, stark, top-down satellite map view of an urban grid at night, styled like a military tactical display. The imagery is monochromatic deep obsidian and slate gray, with stark, rigid grid lines in off-white. Tiny, precise bright green and red indicators denote synthetic telemetry data points, devoid of realistic lighting or soft edges. The aesthetic is strictly industrial brutalism, utilitarian, and high-density technical minimalism." data-location="San Francisco" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA0W4xkRKvcfeumQ6p6qQObZmT_btbpdDgjR9b_QxDPZS8QyspEO1tAHUpcIDc8sJqcxOgDnP5lWGuW4k_5r48JnUiq6_wAV9WypE1nA6LQKozWWAlIvT8uhZBodU4_wyWGYSDpMLyj7CeuTES3rdh9pPVs0Q88kb59oe0v-ybrwVVl89jfukITsXwRme4uFhhQ0JorbiUS96T0SHrAxcmFDXRf1-aCYzSCc3rezXRwcQOt7tURJgQ"/>
+<div class="absolute inset-0 border border-outline-variant pointer-events-none opacity-20" style="background-image: repeating-linear-gradient(0deg, transparent, transparent 19px, #262C3D 20px), repeating-linear-gradient(90deg, transparent, transparent 19px, #262C3D 20px);"></div>
+</section>
+</div>
+<!-- Right Column (40%) -->
+<div class="lg:col-span-5 flex flex-col gap-gutter">
+<!-- AI Guardian Context Engine -->
+<section class="module-bg module-border flex flex-col h-96">
+<header class="border-b border-outline-variant p-container-padding flex items-center gap-stack-base">
+<span class="material-symbols-outlined text-primary" data-icon="memory">memory</span>
+<h2 class="font-label-caps text-label-caps uppercase text-primary" id="ai-guardian-heading">Aegis Context Engine</h2>
+</header>
+<div class="flex-grow p-container-padding overflow-y-auto font-code-sm text-code-sm flex flex-col gap-stack-base bg-surface" id="chat-window">
+<div class="flex gap-2 text-on-surface-variant">
+<span class="text-primary">&gt;</span>
+<span>AegisNet v2.5 Online. Audio environment monitoring active.</span>
+</div>
+<div class="flex gap-2 text-on-surface-variant">
+<span class="text-primary">&gt;</span>
+<span>Local crime index for current vector: NORMAL.</span>
+</div>
+<div class="flex gap-2 text-primary">
+<span class="text-primary">&gt;</span>
+<span>Awaiting user input or context triggers...</span>
+</div>
+</div>
+<form class="border-t border-outline-variant p-stack-tight flex" id="chat-form">
+<span class="p-2 text-primary">&gt;</span>
+<input autocomplete="off" class="input-tactical flex-grow font-code-sm text-code-sm p-2 border-none bg-transparent" id="chat-input" placeholder="Query context engine..." type="text"/>
+<button class="p-2 text-on-surface-variant hover:text-primary transition-colors" type="submit">
+<span class="material-symbols-outlined" data-icon="send">send</span>
+</button>
+</form>
+</section>
+<!-- Vehicle Verification Profiler -->
+<section class="module-bg module-border p-container-padding flex flex-col gap-stack-base">
+<header class="border-b border-outline-variant pb-stack-tight flex items-center gap-stack-base">
+<span class="material-symbols-outlined text-primary" data-icon="directions_car">directions_car</span>
+<h2 class="font-label-caps text-label-caps uppercase text-primary" id="cab-verifier-heading">Vehicle Profiler</h2>
+</header>
+<div class="flex flex-col gap-stack-tight mt-2">
+<input class="input-tactical font-code-sm text-code-sm p-2 w-full text-center tracking-[0.2em]" id="cab-plate" placeholder="LICENSE PLATE (e.g. 7ABC123)" type="text"/>
+<div class="grid grid-cols-2 gap-stack-tight">
+<input class="input-tactical font-code-sm text-code-sm p-2 w-full" id="cab-model" placeholder="MAKE/MODEL" type="text"/>
+<input class="input-tactical font-code-sm text-code-sm p-2 w-full" id="cab-driver-name" placeholder="DRIVER ID" type="text"/>
+</div>
+<button class="btn-tactical font-label-caps text-label-caps w-full py-2 mt-stack-tight uppercase border border-outline-variant" id="btn-verify-cab">
+                            CROSS-REFERENCE DATABASE
+                        </button>
+</div>
+<div class="hidden mt-stack-base p-stack-base border border-outline-variant bg-surface font-code-sm text-code-sm" id="cab-result-box">
+<!-- Populated by JS -->
+</div>
+</section>
+<!-- Community Safe Havens Radar -->
+<section class="module-bg module-border p-container-padding flex flex-col gap-stack-base">
+<header class="border-b border-outline-variant pb-stack-tight flex justify-between items-center">
+<div class="flex items-center gap-stack-base">
+<span class="material-symbols-outlined text-primary" data-icon="radar">radar</span>
+<h2 class="font-label-caps text-label-caps uppercase text-primary" id="hazards-heading">Safe Haven Radar</h2>
+</div>
+<button class="text-on-surface-variant hover:text-primary" id="btn-refresh-hazards">
+<span class="material-symbols-outlined text-[16px]" data-icon="refresh">refresh</span>
+</button>
+</header>
+<ul class="flex flex-col gap-stack-tight font-code-sm text-code-sm mt-2" id="hazard-list">
+<li class="flex justify-between items-center py-1 border-b border-surface-variant">
+<span class="text-on-surface">24/7 Pharmacy</span>
+<span class="text-on-surface-variant">0.3 KM (OPEN)</span>
+</li>
+<li class="flex justify-between items-center py-1 border-b border-surface-variant">
+<span class="text-on-surface">Transit Hub Security</span>
+<span class="text-on-surface-variant">0.8 KM (STAFFED)</span>
+</li>
+<li class="flex justify-between items-center py-1">
+<span class="text-on-surface">Police Station - Dist 9</span>
+<span class="text-on-surface-variant">1.2 KM (ACTIVE)</span>
+</li>
+</ul>
+</section>
+</div>
+</div>
+</main>
+<!-- Modals (Hidden by default) -->
+<!-- Risk Assessment Modal -->
+<div class="fixed inset-0 z-[100] bg-background/90 hidden flex items-center justify-center p-margin backdrop-blur-sm" id="risk-modal">
+<div class="module-bg module-border max-w-lg w-full flex flex-col shadow-2xl">
+<header class="border-b border-outline-variant p-container-padding flex justify-between items-center bg-surface-container-high">
+<h3 class="font-label-caps text-label-caps uppercase text-primary">Pre-Departure Risk Analysis</h3>
+<button class="text-on-surface-variant hover:text-primary close-modal">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+</header>
+<div class="p-container-padding font-code-sm text-code-sm flex flex-col gap-stack-base text-on-surface-variant">
+<p>Analyzing route parameters against current environmental data...</p>
+<div class="border border-outline-variant p-stack-base bg-surface">
+<ul class="flex flex-col gap-1">
+<li class="flex justify-between"><span>Illumination Index:</span><span class="text-primary">ADEQUATE (68%)</span></li>
+<li class="flex justify-between"><span>Foot Traffic Density:</span><span class="text-error">LOW (22%)</span></li>
+<li class="flex justify-between"><span>Historical Incident Rate:</span><span class="text-primary">NOMINAL</span></li>
+</ul>
+</div>
+<p class="text-on-surface border-l-2 border-primary pl-2">RECOMMENDATION: Proceed with standard 15-minute telemetry intervals. Maintain situational awareness.</p>
+</div>
+<footer class="border-t border-outline-variant p-container-padding flex justify-end gap-stack-base bg-surface">
+<button class="btn-tactical font-label-caps text-label-caps px-4 py-2 uppercase border border-outline-variant close-modal">DISMISS</button>
+<button class="btn-tactical font-label-caps text-label-caps px-4 py-2 uppercase border border-primary text-primary" onclick="document.getElementById('btn-start-journey').click(); document.getElementById('risk-modal').classList.add('hidden');">PROCEED TO INIT</button>
+</footer>
+</div>
+</div>
+<!-- SOS Modal -->
+<div class="fixed inset-0 z-[100] bg-background/95 hidden flex items-center justify-center p-margin" id="sos-modal">
+<div class="module-bg border-2 border-error max-w-md w-full flex flex-col shadow-2xl pulse-danger">
+<header class="border-b border-error p-container-padding flex items-center justify-center bg-error-container text-on-error-container">
+<span class="material-symbols-outlined text-[32px] mr-2" data-icon="warning">warning</span>
+<h3 class="font-headline-lg text-headline-lg uppercase font-bold tracking-tighter">EMERGENCY PROTOCOL</h3>
+</header>
+<div class="p-container-padding font-code-sm text-code-sm flex flex-col gap-stack-base text-on-surface text-center">
+<p class="uppercase text-error font-bold text-[16px]">SOS SEQUENCE INITIATED</p>
+<p>Live microphone feed: <span class="text-primary font-bold">TRANSMITTING</span></p>
+<p>Location data broadcast: <span class="text-primary font-bold">ACTIVE</span></p>
+<p>Emergency contacts notified. Local authorities on standby.</p>
+<div class="mt-4 flex flex-col gap-stack-tight text-left border border-outline-variant p-stack-base bg-surface">
+<label class="font-label-caps text-label-caps text-on-surface-variant uppercase">ENTER SAFEWORD TO ABORT</label>
+<input class="input-tactical font-code-sm text-code-sm p-2 w-full border-error-container" id="abort-safeword" placeholder="VERIFY IDENTITY" type="password"/>
+</div>
+</div>
+<footer class="p-container-padding flex justify-center bg-surface">
+<button class="btn-tactical font-label-caps text-label-caps px-6 py-3 uppercase border border-outline-variant w-full" id="btn-abort-sos">ABORT ESCALATION</button>
+</footer>
+</div>
+</div>
+<script>
+        // Minimal interaction logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('journey-form');
+            const startBtn = document.getElementById('btn-start-journey');
+            const activePanel = document.getElementById('active-journey-panel');
+            const riskBtn = document.getElementById('btn-assess-risk');
+            const riskModal = document.getElementById('risk-modal');
+            const closeModals = document.querySelectorAll('.close-modal');
+            
+            const sosBtn = document.getElementById('btn-instant-sos');
+            const sosModal = document.getElementById('sos-modal');
+            const abortSosBtn = document.getElementById('btn-abort-sos');
+            
+            const chatForm = document.getElementById('chat-form');
+            const chatInput = document.getElementById('chat-input');
+            const chatWindow = document.getElementById('chat-window');
+
+            const verifyCabBtn = document.getElementById('btn-verify-cab');
+            const cabResult = document.getElementById('cab-result-box');
+
+            // Journey Start
+            startBtn.addEventListener('click', () => {
+                form.parentElement.classList.add('hidden');
+                activePanel.classList.remove('hidden');
+            });
+
+            // Modals
+            riskBtn.addEventListener('click', () => riskModal.classList.remove('hidden'));
+            closeModals.forEach(btn => btn.addEventListener('click', () => riskModal.classList.add('hidden')));
+            
+            sosBtn.addEventListener('click', () => sosModal.classList.remove('hidden'));
+            abortSosBtn.addEventListener('click', () => {
+                const input = document.getElementById('abort-safeword').value;
+                if(input) { // basic mock validation
+                    sosModal.classList.add('hidden');
+                    document.getElementById('abort-safeword').value = '';
+                }
+            });
+
+            // Simple Chat Mock
+            chatForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if(!chatInput.value.trim()) return;
+                
+                chatWindow.innerHTML += `
+                    <div class="flex gap-2 text-on-surface">
+                        <span class="text-outline-variant">></span>
+                        <span>${chatInput.value}</span>
+                    </div>
+                `;
+                
+                const query = chatInput.value;
+                chatInput.value = '';
+                
+                setTimeout(() => {
+                    chatWindow.innerHTML += `
+                        <div class="flex gap-2 text-primary">
+                            <span class="text-primary">></span>
+                            <span>[ACK] Logged query: "${query}". Context engine updating parameters.</span>
+                        </div>
+                    `;
+                    chatWindow.scrollTop = chatWindow.scrollHeight;
+                }, 500);
+            });
+
+            // Cab Verify Mock
+            verifyCabBtn.addEventListener('click', () => {
+                const plate = document.getElementById('cab-plate').value || "UNKNOWN";
+                verifyCabBtn.innerHTML = "QUERYING...";
+                
+                setTimeout(() => {
+                    cabResult.classList.remove('hidden');
+                    cabResult.innerHTML = `
+                        <div class="flex flex-col gap-1">
+                            <span class="text-on-surface-variant uppercase border-b border-outline-variant pb-1 mb-1">RECORD MATCH: ${plate}</span>
+                            <span class="text-primary">> Registration: VALID</span>
+                            <span class="text-primary">> Driver History: NO FLAGS</span>
+                            <span class="text-on-surface mt-2">> PROCEED WITH CAUTION (STANDARD PROTOCOL)</span>
+                        </div>
+                    `;
+                    verifyCabBtn.innerHTML = "CROSS-REFERENCE DATABASE";
+                }, 800);
+            });
+        });
+    </script>
+</body></html>
