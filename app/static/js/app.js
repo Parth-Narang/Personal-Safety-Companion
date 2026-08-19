@@ -17,6 +17,8 @@ const state = {
     graceRemaining: 30,
     currentLatitude: 28.6304,
     currentLongitude: 77.2177,
+    originCoords: { latitude: 28.6304, longitude: 77.2177 },
+    destinationCoords: { latitude: 28.6330, longitude: 77.2195 },
     gpsAccuracy: null,
     isRealGpsLocked: false,
     lastAssessedRecommendedInterval: 15
@@ -32,10 +34,15 @@ const elements = {
     btnInstantSos: document.getElementById('btn-instant-sos'),
     ariaEmergencyAnnouncer: document.getElementById('aria-emergency-announcer'),
 
-    // Journey Setup & Controls
+    // Journey Setup & Autocomplete Controls
     journeyForm: document.getElementById('journey-form'),
     inputOrigin: document.getElementById('input-origin'),
     inputDestination: document.getElementById('input-destination'),
+    originAutocompleteList: document.getElementById('origin-autocomplete-list'),
+    destinationAutocompleteList: document.getElementById('destination-autocomplete-list'),
+    spinnerOrigin: document.getElementById('spinner-origin'),
+    spinnerDestination: document.getElementById('spinner-destination'),
+    btnOpenGoogleMapsRoute: document.getElementById('btn-open-google-maps-route'),
     selectMode: document.getElementById('select-mode'),
     inputInterval: document.getElementById('input-checkin-interval'),
     inputSafeword: document.getElementById('input-safeword'),
@@ -99,6 +106,7 @@ const elements = {
 
 document.addEventListener('DOMContentLoaded', () => {
     initRealDeviceGeolocation();
+    initPlacesAutocomplete();
     initKeyboardShortcuts();
     initFormHandlers();
     initChatHandler();
@@ -106,6 +114,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initModalHandlers();
     initShareButtons();
     updateLiveSafetyStatus(state.currentLatitude, state.currentLongitude);
+    updateRouteGoogleMapsLink();
 });
 
 // --- Real Device GPS Geolocation API ---
@@ -216,6 +225,182 @@ function updateLiveSafetyStatus(lat, lon, threatLevel = null) {
         } else {
             elements.hudThreatLevel.className = 'stat-value text-safe';
         }
+    }
+}
+
+// --- Google Maps Places Autocomplete & Real-Time Geocoding Engine ---
+
+function initPlacesAutocomplete() {
+    setupAutocompleteField(
+        elements.inputOrigin,
+        elements.originAutocompleteList,
+        elements.spinnerOrigin,
+        coords => {
+            state.originCoords = coords;
+            updateRouteGoogleMapsLink();
+        }
+    );
+
+    setupAutocompleteField(
+        elements.inputDestination,
+        elements.destinationAutocompleteList,
+        elements.spinnerDestination,
+        coords => {
+            state.destinationCoords = coords;
+            updateRouteGoogleMapsLink();
+            const dist = calculateHaversineKm(state.currentLatitude, state.currentLongitude, coords.latitude, coords.longitude);
+            if (elements.telemetryDistKm) {
+                elements.telemetryDistKm.textContent = dist < 1.0 ? `${Math.round(dist * 1000)} m` : `${dist.toFixed(1)} km`;
+            }
+        }
+    );
+
+    // Close dropdowns on outside click
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.autocomplete-wrapper')) {
+            if (elements.originAutocompleteList) elements.originAutocompleteList.classList.add('hidden');
+            if (elements.destinationAutocompleteList) elements.destinationAutocompleteList.classList.add('hidden');
+        }
+    });
+}
+
+function setupAutocompleteField(inputEl, dropdownEl, spinnerEl, onSelect) {
+    if (!inputEl || !dropdownEl) return;
+
+    let debounceTimer = null;
+    let currentFocus = -1;
+    let suggestions = [];
+
+    inputEl.addEventListener('input', () => {
+        const query = inputEl.value.trim();
+        clearTimeout(debounceTimer);
+        currentFocus = -1;
+
+        if (query.length < 3) {
+            dropdownEl.classList.add('hidden');
+            dropdownEl.innerHTML = '';
+            if (spinnerEl) spinnerEl.classList.add('hidden');
+            return;
+        }
+
+        if (spinnerEl) spinnerEl.classList.remove('hidden');
+
+        debounceTimer = setTimeout(async () => {
+            try {
+                suggestions = await fetchPlaceSuggestions(query);
+                if (spinnerEl) spinnerEl.classList.add('hidden');
+
+                if (!suggestions || suggestions.length === 0) {
+                    dropdownEl.innerHTML = `<div style="padding: 10px 14px; font-size: 0.76rem; color: #94A3B8;">No matching Indian addresses found.</div>`;
+                    dropdownEl.classList.remove('hidden');
+                    return;
+                }
+
+                dropdownEl.innerHTML = suggestions.map((item, idx) => `
+                    <button type="button" class="autocomplete-item" role="option" data-index="${idx}" aria-selected="false">
+                        <span class="autocomplete-primary">📍 ${escapeHTML(item.primary)}</span>
+                        <span class="autocomplete-secondary">${escapeHTML(item.secondary)}</span>
+                    </button>
+                `).join('');
+                dropdownEl.classList.remove('hidden');
+
+                // Attach click listeners to options
+                dropdownEl.querySelectorAll('.autocomplete-item').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const idx = parseInt(btn.getAttribute('data-index'), 10);
+                        const selected = suggestions[idx];
+                        if (selected) {
+                            inputEl.value = selected.fullAddress;
+                            dropdownEl.classList.add('hidden');
+                            dropdownEl.innerHTML = '';
+                            onSelect({ latitude: selected.latitude, longitude: selected.longitude });
+                            announceAssertive(`Selected destination: ${selected.primary}`);
+                        }
+                    });
+                });
+            } catch (err) {
+                if (spinnerEl) spinnerEl.classList.add('hidden');
+                console.warn('Autocomplete fetch error:', err.message);
+            }
+        }, 300);
+    });
+
+    // Keyboard navigation (ArrowDown, ArrowUp, Enter, Escape)
+    inputEl.addEventListener('keydown', (e) => {
+        const items = dropdownEl.querySelectorAll('.autocomplete-item');
+        if (!items || items.length === 0) return;
+
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            currentFocus++;
+            if (currentFocus >= items.length) currentFocus = 0;
+            setActiveItem(items, currentFocus);
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            currentFocus--;
+            if (currentFocus < 0) currentFocus = items.length - 1;
+            setActiveItem(items, currentFocus);
+        } else if (e.key === 'Enter') {
+            if (currentFocus > -1 && items[currentFocus]) {
+                e.preventDefault();
+                items[currentFocus].click();
+            }
+        } else if (e.key === 'Escape') {
+            dropdownEl.classList.add('hidden');
+        }
+    });
+
+    function setActiveItem(items, index) {
+        items.forEach((it, i) => {
+            if (i === index) {
+                it.classList.add('active');
+                it.setAttribute('aria-selected', 'true');
+                it.scrollIntoView({ block: 'nearest' });
+            } else {
+                it.classList.remove('active');
+                it.setAttribute('aria-selected', 'false');
+            }
+        });
+    }
+}
+
+async function fetchPlaceSuggestions(query) {
+    const lat = state.currentLatitude;
+    const lon = state.currentLongitude;
+    const url = `https://photon.komoot.de/api/?q=${encodeURIComponent(query)}&limit=6&lat=${lat}&lon=${lon}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('Geocoding API unavailable');
+    const data = await res.json();
+
+    return (data.features || []).map(f => {
+        const p = f.properties || {};
+        const coords = f.geometry?.coordinates || [lon, lat];
+        
+        const nameParts = [p.name, p.street, p.housenumber].filter(Boolean);
+        const primary = nameParts.length > 0 ? nameParts.join(' ') : (p.city || p.county || query);
+        
+        const subParts = [p.locality, p.district, p.city, p.county, p.state, p.postcode, p.country].filter(Boolean);
+        const uniqueSub = Array.from(new Set(subParts.filter(s => s !== primary)));
+        const secondary = uniqueSub.join(', ') || 'India';
+        const fullAddress = `${primary}, ${secondary}`;
+
+        return {
+            primary,
+            secondary,
+            fullAddress,
+            latitude: coords[1],
+            longitude: coords[0]
+        };
+    });
+}
+
+function updateRouteGoogleMapsLink() {
+    if (elements.btnOpenGoogleMapsRoute && state.destinationCoords) {
+        const oLat = state.originCoords?.latitude || state.currentLatitude;
+        const oLon = state.originCoords?.longitude || state.currentLongitude;
+        const dLat = state.destinationCoords.latitude;
+        const dLon = state.destinationCoords.longitude;
+        elements.btnOpenGoogleMapsRoute.href = `https://www.google.com/maps/dir/?api=1&origin=${oLat},${oLon}&destination=${dLat},${dLon}`;
     }
 }
 
@@ -355,12 +540,15 @@ async function startMonitoredJourney() {
     const intervalMin = parseInt(elements.inputInterval.value, 10) || 15;
     const safeword = elements.inputSafeword.value.trim() || undefined;
 
+    const originCoords = state.originCoords || { latitude: state.currentLatitude, longitude: state.currentLongitude };
+    const destinationCoords = state.destinationCoords || { latitude: state.currentLatitude + 0.025, longitude: state.currentLongitude + 0.025 };
+
     const payload = {
         user_id: "commuter_live_guard",
         origin_name: origin,
-        origin_coords: { latitude: state.currentLatitude, longitude: state.currentLongitude },
+        origin_coords: originCoords,
         destination_name: dest,
-        destination_coords: { latitude: state.currentLatitude + 0.025, longitude: state.currentLongitude + 0.025 },
+        destination_coords: destinationCoords,
         transport_mode: mode,
         check_in_interval_minutes: intervalMin,
         custom_safe_word: safeword,
@@ -388,6 +576,7 @@ async function startMonitoredJourney() {
         elements.journeyForm.classList.add('hidden');
         elements.activeJourneyPanel.classList.remove('hidden');
         elements.activeJourneyIdBadge.textContent = `ID: ${journey.journey_id}`;
+        updateRouteGoogleMapsLink();
 
         updateStatusBadge('safe', '112 ESCORT ACTIVE');
         announceAssertive('Monitored journey activated. Safety timers running.');

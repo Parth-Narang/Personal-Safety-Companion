@@ -84,7 +84,7 @@
                 </div>
 
                 <form id="journey-form" class="form-grid" aria-label="Start Monitored Journey Form">
-                    <!-- Origin with GPS Auto-Fill -->
+                    <!-- Origin with GPS Auto-Fill & Places Autocomplete -->
                     <div class="form-group">
                         <div class="label-row">
                             <label for="input-origin">Origin / Starting Location</label>
@@ -92,15 +92,21 @@
                                 📍 Use Current Location
                             </button>
                         </div>
-                        <div class="input-with-action">
-                            <input type="text" id="input-origin" name="origin" required placeholder="Enter pickup point or click 'Use Current Location'" value="Current Location (Live GPS)">
+                        <div class="autocomplete-wrapper">
+                            <input type="text" id="input-origin" name="origin" required placeholder="Type address, locality or pickup point..." value="Current Location (Live GPS)" autocomplete="off">
+                            <div class="autocomplete-spinner hidden" id="spinner-origin" aria-hidden="true"></div>
+                            <div id="origin-autocomplete-list" class="autocomplete-dropdown hidden" role="listbox" aria-label="Origin Address Suggestions"></div>
                         </div>
                     </div>
 
-                    <!-- Destination -->
+                    <!-- Destination with Places Autocomplete -->
                     <div class="form-group">
                         <label for="input-destination">Destination (Metro, Office, Campus or Home)</label>
-                        <input type="text" id="input-destination" name="destination" required placeholder="e.g. Sector 14 Metro Station or Residence" value="Sector 14 Metro Station">
+                        <div class="autocomplete-wrapper">
+                            <input type="text" id="input-destination" name="destination" required placeholder="e.g. Mahesh Nagar, Ambala Cantt, Haryana" value="Sector 14 Metro Station" autocomplete="off">
+                            <div class="autocomplete-spinner hidden" id="spinner-destination" aria-hidden="true"></div>
+                            <div id="destination-autocomplete-list" class="autocomplete-dropdown hidden" role="listbox" aria-label="Destination Address Suggestions"></div>
+                        </div>
                     </div>
 
                     <div class="form-row">
@@ -128,24 +134,25 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="input-safeword">
-                            Stealth Duress Safeword <span class="label-hint">(Triggers silent emergency if typed in chat • e.g. "chai peete hain")</span>
-                        </label>
-                        <input type="text" id="input-safeword" name="safeword" placeholder="e.g. chai peete hain" value="chai peete hain">
+                        <div class="label-row">
+                            <label for="input-safeword">Custom Stealth Duress Safeword</label>
+                            <span class="label-hint">Triggers silent 112 escalation if spoken</span>
+                        </div>
+                        <input type="text" id="input-safeword" name="safeword" placeholder="e.g. 'chai peete hain' or 'green apples'" value="chai peete hain">
                     </div>
 
                     <div class="form-actions">
-                        <button type="button" class="btn btn-secondary" id="btn-assess-risk" aria-label="Analyze Route Safety with Gemini AI">
-                            ✨ Analyze Route Risk
+                        <button type="submit" class="btn btn-primary btn-full" id="btn-start-journey" aria-label="Initialize Monitored Escort Protocol">
+                            🛡️ Initialize Monitored Escort
                         </button>
-                        <button type="submit" class="btn btn-primary" id="btn-start-journey" aria-label="Start Active Safety Monitoring">
-                            🛡️ Start Journey Guardian
+                        <button type="button" class="btn btn-secondary btn-full" id="btn-assess-risk" aria-label="Assess Environmental Route Risk with Gemini AI">
+                            ⚡ Assess Route Safety with Gemini AI
                         </button>
                     </div>
                 </form>
 
-                <!-- Active Journey Telemetry & Check-In HUD (Displayed on Start) -->
-                <div id="active-journey-panel" class="active-panel hidden" aria-live="polite">
+                <!-- Active Monitored Escort HUD (Revealed on Journey Start) -->
+                <div id="active-journey-panel" class="active-panel hidden" aria-live="assertive">
                     <div class="panel-header">
                         <div>
                             <h3 class="panel-title">Active Safety Escort In Progress</h3>
@@ -176,6 +183,9 @@
                         <button type="button" class="btn btn-complete" id="btn-complete-journey" aria-label="Confirm Safe Arrival and End Journey">
                             🏁 Arrived Safely (End Journey)
                         </button>
+                        <a id="btn-open-google-maps-route" href="https://www.google.com/maps" target="_blank" rel="noopener" class="btn btn-outline" style="flex: 1 1 100%; text-decoration: none;" aria-label="Open Live Route Navigation in Google Maps">
+                            📍 Open Route Navigation in Google Maps
+                        </a>
                     </div>
 
                     <!-- Real-Time Telemetry Metrics -->

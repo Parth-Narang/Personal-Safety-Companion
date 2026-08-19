@@ -589,6 +589,103 @@ input::placeholder, textarea::placeholder {
     color: var(--text-dim);
 }
 
+/* ==============================================================================
+   Places Autocomplete & Live Geocoding Dropdown
+   ============================================================================== */
+.autocomplete-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.autocomplete-wrapper input {
+    width: 100%;
+    padding-right: 2.2rem;
+}
+
+.autocomplete-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: #161F30;
+    border: 1px solid #2A3A55;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+    border-radius: 8px;
+    max-height: 270px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.autocomplete-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    border-bottom: 1px solid rgba(42, 58, 85, 0.4);
+    transition: all 0.15s ease-in-out;
+    background: transparent;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+    width: 100%;
+    text-align: left;
+}
+
+.autocomplete-item:last-child {
+    border-bottom: none;
+}
+
+.autocomplete-item:hover,
+.autocomplete-item.active,
+.autocomplete-item:focus {
+    background: #22314E;
+    outline: none;
+}
+
+.autocomplete-primary {
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #F8FAFC;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.autocomplete-item:hover .autocomplete-primary,
+.autocomplete-item.active .autocomplete-primary {
+    color: #38BDF8;
+}
+
+.autocomplete-secondary {
+    font-size: 0.74rem;
+    color: #94A3B8;
+    line-height: 1.35;
+    padding-left: 1.25rem;
+}
+
+.autocomplete-spinner {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    margin-top: -8px;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(56, 189, 248, 0.25);
+    border-top-color: #38BDF8;
+    border-radius: 50%;
+    animation: ac-spin 0.6s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes ac-spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
 .form-actions {
     display: flex;
     gap: 0.75rem;
