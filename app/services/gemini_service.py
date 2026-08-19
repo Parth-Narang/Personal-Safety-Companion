@@ -32,6 +32,7 @@ logger = logging.getLogger(__name__)
 # Try importing official Google Gemini SDKs
 GEMINI_SDK_AVAILABLE = False
 _gemini_client = None
+_query_cache: Dict[str, str] = {}
 
 try:
     # Attempt modern google-genai SDK
@@ -48,7 +49,7 @@ except Exception:
             legacy_genai.configure(api_key=settings.gemini_api_key)
             GEMINI_SDK_AVAILABLE = True
     except Exception as e:
-        logger.warning(f"Google Gemini SDK not initialized: {e}. Heuristic fallback engine will be used.")
+        logger.warning("Google Gemini SDK not initialized. Heuristic fallback engine will be used.")
 
 
 # Indian Vehicle Registration Number Validation Regex (e.g. DL 01 AB 1234, HR 26 DQ 5555, MH 12 CD 5678, DL 1R TA 4820)
@@ -125,7 +126,7 @@ class GeminiContextEngine:
         """Evaluate chat or status updates for silent distress, coercion, safewords, or Hinglish phrases."""
         text_lower = request.user_message.strip().lower()
 
-        # Check for custom safeword match (including cultural safewords)
+        # 1. Check for custom safeword match (including cultural safewords)
         if request.custom_safe_word and request.custom_safe_word.strip().lower() in text_lower:
             return DistressCheckResponse(
                 distress_detected=True,
@@ -137,7 +138,12 @@ class GeminiContextEngine:
                 is_fallback_response=False
             )
 
-        # If API key is available, leverage Gemini NLP with Hinglish context
+        # 2. Check deterministic heuristic rules (immediate priority for safety keywords)
+        heuristic_res = self._heuristic_distress_check(request)
+        if heuristic_res.distress_detected:
+            return heuristic_res
+
+        # 3. If no explicit keyword matched, leverage Gemini NLP with Hinglish context
         if self.api_key and GEMINI_SDK_AVAILABLE:
             try:
                 prompt = (
@@ -171,8 +177,7 @@ class GeminiContextEngine:
             except Exception as e:
                 logger.warning(f"Gemini distress check failed: {e}")
 
-        # Deterministic Heuristic Fallback with Hinglish & Indian distress terms
-        return self._heuristic_distress_check(request)
+        return heuristic_res
 
     def verify_transport_details(self, request: TransportVerifyRequest) -> TransportVerifyResponse:
         """Cross-examine Indian vehicle details (Auto/Cab/Bus) and validate registration regex."""
@@ -340,21 +345,52 @@ class GeminiContextEngine:
     # --- Internal Helpers ---
 
     def _call_gemini_model(self, prompt: str) -> str:
-        """Execute model call across available SDK client formats."""
-        global _gemini_client
+        """Execute model call across available SDK client formats with caching & quota bounding."""
+        global _gemini_client, _query_cache
+        
+        cache_key = prompt.strip()
+        if cache_key in _query_cache:
+            return _query_cache[cache_key]
+
+        res_text = ""
         if _gemini_client is not None:
-            # Modern google-genai client
-            response = _gemini_client.models.generate_content(
-                model=self.model_name,
-                contents=prompt
-            )
-            return response.text
+            # Modern google-genai client with Free Tier generation config
+            try:
+                from google.genai import types
+                config = types.GenerateContentConfig(
+                    max_output_tokens=350,
+                    temperature=0.2
+                )
+                response = _gemini_client.models.generate_content(
+                    model=self.model_name,
+                    contents=prompt,
+                    config=config
+                )
+                res_text = response.text or ""
+            except Exception:
+                response = _gemini_client.models.generate_content(
+                    model=self.model_name,
+                    contents=prompt
+                )
+                res_text = response.text or ""
         else:
-            # Legacy google-generativeai client
+            # Legacy google-generativeai client with token limit
             import google.generativeai as legacy_genai
-            model = legacy_genai.GenerativeModel(self.model_name)
+            model = legacy_genai.GenerativeModel(
+                self.model_name,
+                generation_config=legacy_genai.types.GenerationConfig(
+                    max_output_tokens=350,
+                    temperature=0.2
+                )
+            )
             response = model.generate_content(prompt)
-            return response.text
+            res_text = response.text or ""
+
+        # Limit cache size to 250 entries to conserve memory
+        if len(_query_cache) >= 250:
+            _query_cache.pop(next(iter(_query_cache)))
+        _query_cache[cache_key] = res_text
+        return res_text
 
     def _extract_json(self, text: str) -> Optional[Dict[str, Any]]:
         """Extract and parse structured JSON from model output text."""
