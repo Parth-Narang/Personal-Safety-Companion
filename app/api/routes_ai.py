@@ -17,10 +17,13 @@ from app.services.gemini_service import gemini_service
 router = APIRouter(prefix="/api/ai", tags=["Gemini AI Safety Context Engine"])
 
 
+from typing import Optional, Union, Dict, Any
+
 class AIChatRequest(BaseModel):
     """Interactive message to Aegis Guardian AI."""
     message: str = Field(..., min_length=1, max_length=1000)
     journey_id: Optional[str] = None
+    journey_context: Optional[Union[Dict[str, Any], str]] = None
     custom_safe_word: Optional[str] = None
 
 
@@ -30,7 +33,7 @@ class AIChatResponse(BaseModel):
     distress_detected: bool
     urgency_level: str
     silent_action_taken: str
-    is_fallback: bool
+    is_fallback: bool = False
 
 
 @router.post("/risk-analysis", response_model=RiskAnalysisResponse)
@@ -55,17 +58,31 @@ def verify_transport_vehicle(request: TransportVerifyRequest) -> TransportVerify
 def chat_with_guardian(request: AIChatRequest) -> AIChatResponse:
     """Interactive conversational interface with Aegis Guardian AI.
     
-    Automatically passes every utterance through the silent distress NLP filter.
+    Automatically performs dual-purpose processing:
+    1. Evaluates background distress / stealth safewords
+    2. Returns conversational protective safety guidance
     """
-    # 1. Evaluate distress in background
+    # 1. Background silent distress & duress evaluation
+    ctx_str = str(request.journey_context) if request.journey_context else None
     distress_eval = gemini_service.classify_distress_message(DistressCheckRequest(
         user_message=request.message,
+        journey_context=ctx_str,
         custom_safe_word=request.custom_safe_word
     ))
 
-    # 2. Return persona reply
+    # 2. Generate conversational reply
+    if distress_eval.distress_detected and distress_eval.classification_category == "CODED_SAFEWORD":
+        # Covert de-escalating reply for safeword
+        reply_text = distress_eval.ai_guardian_reply
+    else:
+        # Generate protective context-aware guardian response
+        reply_text = gemini_service.generate_guardian_chat(
+            user_message=request.message,
+            journey_context=request.journey_context
+        )
+
     return AIChatResponse(
-        reply=distress_eval.ai_guardian_reply,
+        reply=reply_text,
         distress_detected=distress_eval.distress_detected,
         urgency_level=distress_eval.extracted_urgency,
         silent_action_taken=distress_eval.suggested_silent_action,

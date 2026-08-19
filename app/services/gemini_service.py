@@ -342,13 +342,71 @@ class GeminiContextEngine:
             is_fallback_response=True
         )
 
+    def generate_guardian_chat(self, user_message: str, journey_context: Optional[Any] = None) -> str:
+        """Generate conversational guardian advice using specialized Indian safety system prompt."""
+        # Clean transit context
+        ctx_str = ""
+        if isinstance(journey_context, dict):
+            orig = journey_context.get("origin", "")
+            dest = journey_context.get("destination", "")
+            mode = journey_context.get("mode", "")
+            ctx_str = f"Transit Context: Commuting from '{orig}' to '{dest}' via {mode} in India."
+        elif isinstance(journey_context, str) and journey_context.strip():
+            ctx_str = f"Transit Context: {journey_context.strip()}"
+
+        if self.api_key and GEMINI_SDK_AVAILABLE:
+            try:
+                system_instruction = (
+                    "You are Aegis Guardian, a vigilant, calm, and protective personal safety companion for solo commuters, women, and students in India.\n\n"
+                    "Guidelines:\n"
+                    "1. Tone: Reassuring, concise, highly practical, and protective. Avoid generic fluff or robotic disclaimers.\n"
+                    "2. Context Awareness: You understand Indian transit systems (auto-rickshaws, metro, night cabs, highway buses) and emergency services (112 ERSS, 1091 Women Helpline).\n"
+                    "3. Hinglish & Local Slang: Seamlessly understand English, Hindi, and Hinglish (e.g., 'bhaiya rasta galat le rahe hain', 'sunsaan rasta hai', 'dar lag raha hai').\n"
+                    "4. Emergency Handling: If the user indicates immediate danger, fear, or harassment, advise them immediately on physical safety, recommend clicking the Emergency SOS button (or dial 112), and offer calm, step-by-step de-escalation tips.\n"
+                    "5. Response Format: Return CLEAN, DIRECT conversational text (2 to 4 sentences max). Do NOT output JSON, markdown code fences, or internal classification tags in your conversational response."
+                )
+
+                full_prompt = (
+                    f"{system_instruction}\n\n"
+                    f"{ctx_str}\n"
+                    f"User Message: {user_message}\n\n"
+                    f"Aegis Guardian Response:"
+                )
+
+                reply = self._call_gemini_model(full_prompt, temperature=0.4, max_tokens=300)
+                reply_clean = re.sub(r"```(?:json)?", "", reply).replace("```", "").strip()
+                if reply_clean and len(reply_clean) > 5:
+                    return reply_clean
+            except Exception as e:
+                logger.warning(f"Gemini guardian chat generation failed: {e}")
+
+        # Deterministic conversational fallback
+        return self._heuristic_guardian_reply(user_message, ctx_str)
+
+    def _heuristic_guardian_reply(self, user_message: str, ctx_str: str = "") -> str:
+        """Provide calm, natural, and helpful safety guidance when offline or rate-limited."""
+        msg_lower = user_message.lower().strip()
+
+        if any(w in msg_lower for w in ["safe", "safe hai", "theek hai", "route safe"]):
+            return "Aapka route AegisNet ke radar par monitored hai aur 112 ERSS linked hai. Main aapke har check-in par nazar rakh raha hoon—aap bilkul safe hain."
+        elif any(w in msg_lower for w in ["metro", "station", "train"]):
+            return "Metro transit standard corridors me 24/7 CISF security posts aur women coaches available hain. Board karte waqt live tracking on rakhein."
+        elif any(w in msg_lower for w in ["auto", "cab", "ola", "uber", "driver"]):
+            return "Cab ya auto me travel karte waqt rear door child lock zaroor check karein aur route GPS monitor karein. Agar driver rasta badalta hai toh turant batayein."
+        elif any(w in msg_lower for w in ["night", "raat", "late", "dark", "sunsan", "sunsaan"]):
+            return "Late night transit me hamesha well-lit main roads prefer karein aur WhatsApp emergency beacon active rakhein. Main aapke saath active guard me hoon."
+        elif any(w in msg_lower for w in ["hello", "hi", "hey", "namaste", "kya haal"]):
+            return "Namaste! Main hoon Aegis Guardian. Main aapke journey safety, GPS escort, aur emergency coordination ke liye 24/7 tayyar hoon. Batayein main kaise madad karoon?"
+        else:
+            return "Main aapki har movement aur status ko closely monitor kar raha hoon. ERSS 112 connected hai. Kisi bhi emergency ke liye Instant SOS button dabayein."
+
     # --- Internal Helpers ---
 
-    def _call_gemini_model(self, prompt: str) -> str:
+    def _call_gemini_model(self, prompt: str, temperature: float = 0.2, max_tokens: int = 350) -> str:
         """Execute model call across available SDK client formats with caching & quota bounding."""
         global _gemini_client, _query_cache
         
-        cache_key = prompt.strip()
+        cache_key = f"{prompt.strip()}_{temperature}_{max_tokens}"
         if cache_key in _query_cache:
             return _query_cache[cache_key]
 
@@ -358,8 +416,18 @@ class GeminiContextEngine:
             try:
                 from google.genai import types
                 config = types.GenerateContentConfig(
-                    max_output_tokens=350,
-                    temperature=0.2
+                    max_output_tokens=max_tokens,
+                    temperature=temperature,
+                    safety_settings=[
+                        types.SafetySetting(
+                            category=types.HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+                            threshold=types.HarmBlockThreshold.BLOCK_ONLY_HIGH
+                        ),
+                        types.SafetySetting(
+                            category=types.HarmCategory.HARM_CATEGORY_HARASSMENT,
+                            threshold=types.HarmBlockThreshold.BLOCK_ONLY_HIGH
+                        )
+                    ] if hasattr(types, "HarmCategory") else None
                 )
                 response = _gemini_client.models.generate_content(
                     model=self.model_name,
@@ -379,8 +447,8 @@ class GeminiContextEngine:
             model = legacy_genai.GenerativeModel(
                 self.model_name,
                 generation_config=legacy_genai.types.GenerationConfig(
-                    max_output_tokens=350,
-                    temperature=0.2
+                    max_output_tokens=max_tokens,
+                    temperature=temperature
                 )
             )
             response = model.generate_content(prompt)

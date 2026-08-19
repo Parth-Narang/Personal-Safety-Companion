@@ -808,6 +808,12 @@ function initChatHandler() {
 
         // Show typing indicator
         const typingEl = showTypingIndicator();
+        const journeyContext = {
+            origin: elements.inputOrigin?.value?.trim() || 'Live GPS',
+            destination: elements.inputDestination?.value?.trim() || 'Not specified',
+            mode: elements.selectMode?.value || 'Standard Transit',
+            status: state.activeJourney ? 'ACTIVE_TRANSIT' : 'PRE_DEPARTURE'
+        };
 
         try {
             const res = await fetch('/api/ai/chat', {
@@ -816,7 +822,8 @@ function initChatHandler() {
                 body: JSON.stringify({
                     message: msg,
                     journey_id: state.activeJourney ? state.activeJourney.journey_id : undefined,
-                    custom_safe_word: elements.inputSafeword.value.trim() || undefined
+                    journey_context: journeyContext,
+                    custom_safe_word: elements.inputSafeword?.value?.trim() || undefined
                 })
             });
 

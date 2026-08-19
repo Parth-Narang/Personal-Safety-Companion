@@ -116,13 +116,19 @@ def test_gemini_ai_endpoints(client):
     assert res_cab.status_code == 200
     assert res_cab.json()["tamper_proof_token"].startswith("IND-VRF-")
 
-    # AI Chat with Hinglish persona
+    # AI Chat with Hinglish persona & structured journey context
     chat_payload = {
-        "message": "Is Rajiv Chowk to North Campus safe at 10 PM?"
+        "message": "Is Rajiv Chowk to North Campus safe at 10 PM?",
+        "journey_context": {
+            "origin": "Rajiv Chowk Metro",
+            "destination": "North Campus Hostel",
+            "mode": "Metro"
+        }
     }
     res_chat = client.post("/api/ai/chat", json=chat_payload)
     assert res_chat.status_code == 200
     assert len(res_chat.json()["reply"]) > 0
+    assert "distress_detected" in res_chat.json()
 
 
 def test_hazard_endpoints(client):
