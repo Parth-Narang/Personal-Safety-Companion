@@ -232,13 +232,13 @@
                         </div>
                     </div>
 
-                    <!-- Status Item 3: Nearby Safe Havens -->
+                    <!-- Status Item 3: Emergency Action Hub -->
                     <div class="safety-stat-box">
-                        <div class="stat-icon-wrap">🏥</div>
+                        <div class="stat-icon-wrap">🗺️</div>
                         <div class="stat-content">
-                            <span class="stat-title">Nearby Safe Havens</span>
-                            <span class="stat-value" id="hud-havens-count">5 WITHIN REACH</span>
-                            <span class="stat-hint">Police, 24/7 ER, CISF Metro &amp; Fuel Hubs</span>
+                            <span class="stat-title">Emergency Action Hub</span>
+                            <span class="stat-value text-safe" id="hud-havens-count">1-TAP RADAR READY</span>
+                            <span class="stat-hint">Live Maps for Police, ER &amp; Pharmacies</span>
                         </div>
                     </div>
 
@@ -255,59 +255,89 @@
 
                 <!-- Fast Assistance Bar -->
                 <div class="quick-assistance-bar">
-                    <span class="quick-assist-label">One-Tap Quick Assistance:</span>
+                    <span class="quick-assist-label">Instant Emergency Quick-Actions:</span>
                     <div class="quick-assist-actions">
                         <a href="tel:112" class="btn btn-sm btn-panic">📞 Call 112 Police</a>
                         <a href="tel:1091" class="btn btn-sm btn-secondary">🛡️ Call 1091 Women Help</a>
-                        <button type="button" class="btn btn-sm btn-outline" id="btn-share-location-whatsapp">📱 Share Live GPS on WhatsApp</button>
+                        <button type="button" class="btn btn-whatsapp btn-sm" id="btn-share-whatsapp" aria-label="Share Emergency Situation on WhatsApp">
+                            📲 Share Live Safety Beacon on WhatsApp
+                        </button>
                     </div>
                 </div>
             </section>
         </div>
 
-        <!-- Right Column: Safe Havens, AI Safety Companion & Vehicle Profiler -->
+        <!-- Right Column: Emergency Action Hub, AI Safety Companion & Vehicle Profiler -->
         <aside class="right-column">
             
-            <!-- Practical Nearby Safe Havens Card -->
-            <section class="card hazard-card" aria-labelledby="hazards-heading">
+            <!-- Real-Time Emergency Services & Live Google Maps Action Hub -->
+            <section class="card emergency-maps-card" aria-labelledby="emergency-services-heading">
                 <div class="card-header-row">
                     <div>
-                        <h2 id="hazards-heading" class="card-title">
-                            <span aria-hidden="true">🏥</span> Nearby Emergency Safe Havens
+                        <h2 id="emergency-services-heading" class="card-title">
+                            <span aria-hidden="true">🗺️</span> Real-Time Emergency Services &amp; Live Google Maps
                         </h2>
-                        <p class="card-subtitle">Real 24/7 emergency shelters, police desks, trauma centers, and manned metro posts closest to your live location.</p>
+                        <p class="card-subtitle">One-tap direct discovery of verified police desks, emergency trauma centers, 24/7 chemists, and emergency helplines anchored to your live GPS coordinates.</p>
                     </div>
-                    <button type="button" class="btn btn-sm btn-outline" id="btn-refresh-hazards" aria-label="Refresh Nearby Safe Havens">
-                        🔄 REFRESH
-                    </button>
+                    <span class="status-badge status-safe">1-TAP INTENTS ACTIVE</span>
                 </div>
 
-                <!-- Emergency Near Me Quick-Action Bar -->
-                <div class="emergency-quick-actions" role="group" aria-label="1-Tap Emergency Near Me Actions">
-                    <button type="button" class="quick-action-btn quick-police" id="btn-maps-police" aria-label="Find Police Station Near Me on Google Maps">
-                        🚨 Police Near Me
+                <!-- Responsive Grid of High-Contrast Discovery Buttons -->
+                <div class="emergency-action-hub-grid" role="group" aria-label="Real-Time Emergency Discovery and Helplines">
+                    <button type="button" class="action-hub-btn btn-hub-police" id="btn-maps-police" aria-label="Open Nearest Police Station on Live Google Maps">
+                        <span class="hub-icon">🚨</span>
+                        <div class="hub-text">
+                            <strong>Nearest Police Station (112)</strong>
+                            <small>Live Google Maps Search • Nearest Post</small>
+                        </div>
                     </button>
-                    <button type="button" class="quick-action-btn quick-hospital" id="btn-maps-hospital" aria-label="Find Hospital Emergency Near Me on Google Maps">
-                        🏥 Hospital Near Me
+
+                    <button type="button" class="action-hub-btn btn-hub-hospital" id="btn-maps-hospital" aria-label="Open Nearest Hospital and Trauma Center on Live Google Maps">
+                        <span class="hub-icon">🏥</span>
+                        <div class="hub-text">
+                            <strong>Nearest Hospital &amp; Trauma ER</strong>
+                            <small>24/7 Emergency Medical Centers (102)</small>
+                        </div>
                     </button>
-                    <button type="button" class="quick-action-btn quick-pharmacy" id="btn-maps-pharmacy" aria-label="Find 24/7 Pharmacy Near Me on Google Maps">
-                        💊 24/7 Pharmacy Near Me
+
+                    <button type="button" class="action-hub-btn btn-hub-pharmacy" id="btn-maps-pharmacy" aria-label="Open 24/7 Chemist and Pharmacy on Live Google Maps">
+                        <span class="hub-icon">💊</span>
+                        <div class="hub-text">
+                            <strong>24/7 Chemist &amp; Pharmacy Near Me</strong>
+                            <small>Open Medical &amp; First Aid Hubs</small>
+                        </div>
                     </button>
-                    <button type="button" class="quick-action-btn quick-fuel" id="btn-maps-fuel" aria-label="Find Fuel Safe Stop Near Me on Google Maps">
-                        ⛽ Fuel Safe Stop
+
+                    <button type="button" class="action-hub-btn btn-hub-fuel" id="btn-maps-fuel" aria-label="Open 24/7 Petrol Pump and Safe Rest Stop on Live Google Maps">
+                        <span class="hub-icon">⛽</span>
+                        <div class="hub-text">
+                            <strong>24/7 Petrol Pump &amp; Safe Stop</strong>
+                            <small>Well-Lit Highway &amp; City Stations</small>
+                        </div>
                     </button>
+
+                    <a href="tel:112" class="action-hub-btn btn-hub-dialer-112" aria-label="Direct Call to 112 National Emergency Response Service">
+                        <span class="hub-icon">🛡️</span>
+                        <div class="hub-text">
+                            <strong>Call 112 ERSS (Police)</strong>
+                            <small>National Unified Emergency Desk</small>
+                        </div>
+                    </a>
+
+                    <a href="tel:1091" class="action-hub-btn btn-hub-dialer-1091" aria-label="Direct Call to 1091 Women Helpline">
+                        <span class="hub-icon">👩</span>
+                        <div class="hub-text">
+                            <strong>Call 1091 (Women Help)</strong>
+                            <small>Dedicated 24/7 Women Protection Cell</small>
+                        </div>
+                    </a>
                 </div>
 
-                <div class="hazard-list-container">
-                    <ul class="hazard-list" id="hazard-list" aria-label="List of Nearby Safe Havens and Emergency Hubs">
-                        <!-- Populated dynamically by app.js based on live device GPS -->
-                        <li class="hazard-item hazard-safe">
-                            <div class="hazard-info">
-                                <strong class="hazard-name">📍 Locating nearest 24/7 safe havens &amp; police desks...</strong>
-                                <p class="hazard-address">Acquiring live GPS satellite lock for nearby emergency shelters...</p>
-                            </div>
-                        </li>
-                    </ul>
+                <!-- Prominent WhatsApp Safety Beacon CTA -->
+                <div class="hub-whatsapp-cta">
+                    <button type="button" class="btn btn-whatsapp btn-full" id="btn-share-whatsapp-hub" aria-label="Share Live Safety Beacon on WhatsApp">
+                        📲 Share Live Safety Beacon on WhatsApp
+                    </button>
                 </div>
             </section>
 

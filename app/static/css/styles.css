@@ -858,156 +858,135 @@ input::placeholder, textarea::placeholder {
 }
 
 /* ==============================================================================
-   Nearby Safe Havens & Emergency "Near Me" Action Buttons
+   Real-Time Emergency Services & Live Google Maps Action Hub
    ============================================================================== */
-.emergency-quick-actions {
+.emergency-action-hub-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-    gap: 0.65rem;
-    margin-bottom: 1.1rem;
-    background: rgba(18, 20, 29, 0.65);
-    backdrop-filter: blur(8px);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    padding: 0.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 1.25rem;
 }
 
-.quick-action-btn {
-    background: #1A2234;
-    border: 1px solid #2E3C56;
-    color: #E2E8F0;
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    font-weight: 700;
-    min-height: 44px;
-    padding: 0.6rem 0.75rem;
-    border-radius: var(--radius-sm);
+.action-hub-btn {
+    background: #141B2D;
+    border: 1px solid #26334D;
+    border-radius: var(--radius-md);
+    padding: 0.9rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
     cursor: pointer;
+    text-align: left;
+    text-decoration: none;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    min-height: 64px;
+}
+
+.hub-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.hub-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.hub-text strong {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: #E2E8F0;
+    font-weight: 700;
+}
+
+.hub-text small {
+    font-size: 0.7rem;
+    color: #8B99B5;
+}
+
+/* Glowing interactive borders on hover */
+.btn-hub-police:hover {
+    background: #24141E;
+    border-color: #E11D48;
+    box-shadow: 0 0 16px rgba(225, 29, 72, 0.4);
+    transform: translateY(-2px);
+}
+.btn-hub-police:hover strong { color: #FFA4B0; }
+
+.btn-hub-hospital:hover {
+    background: #10241E;
+    border-color: #10B981;
+    box-shadow: 0 0 16px rgba(16, 185, 129, 0.4);
+    transform: translateY(-2px);
+}
+.btn-hub-hospital:hover strong { color: #6EE7B7; }
+
+.btn-hub-pharmacy:hover {
+    background: #102235;
+    border-color: #38BDF8;
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.4);
+    transform: translateY(-2px);
+}
+.btn-hub-pharmacy:hover strong { color: #7DD3FC; }
+
+.btn-hub-fuel:hover {
+    background: #261F14;
+    border-color: #F59E0B;
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.4);
+    transform: translateY(-2px);
+}
+.btn-hub-fuel:hover strong { color: #FCD34D; }
+
+.btn-hub-dialer-112:hover {
+    background: #261118;
+    border-color: #E11D48;
+    box-shadow: 0 0 16px rgba(225, 29, 72, 0.4);
+    transform: translateY(-2px);
+}
+.btn-hub-dialer-112:hover strong { color: #FFA4B0; }
+
+.btn-hub-dialer-1091:hover {
+    background: #20132B;
+    border-color: #A855F7;
+    box-shadow: 0 0 16px rgba(168, 85, 247, 0.4);
+    transform: translateY(-2px);
+}
+.btn-hub-dialer-1091:hover strong { color: #D8B4FE; }
+
+.hub-whatsapp-cta {
+    margin-top: 0.5rem;
+}
+
+/* WhatsApp Emergency Beacon Button */
+.btn-whatsapp {
+    background: #25D366 !important;
+    color: #05140A !important;
+    font-weight: 800 !important;
+    border: 1px solid #1EBE5D !important;
+    border-radius: 8px !important;
+    box-shadow: 0 4px 14px rgba(37, 211, 102, 0.35);
+    transition: all 0.2s ease-in-out;
+    text-decoration: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.4rem;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    transition: all 0.2s ease-in-out;
-    text-decoration: none;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
 }
 
-.quick-action-btn:focus-visible {
-    outline: 2px solid var(--border-focus) !important;
+.btn-whatsapp:hover {
+    background: #20BA5A !important;
+    box-shadow: 0 6px 20px rgba(37, 211, 102, 0.55);
+    transform: translateY(-1px);
+    color: #000 !important;
+}
+
+.btn-whatsapp:focus-visible {
+    outline: 2px solid #25D366 !important;
     outline-offset: 2px;
 }
-
-/* Glowing active hover states */
-.quick-police:hover {
-    border-color: #E11D48;
-    color: #FFA4B0;
-    background: #24141E;
-    box-shadow: 0 0 16px rgba(225, 29, 72, 0.45);
-    transform: translateY(-1px);
-}
-
-.quick-hospital:hover {
-    border-color: #10B981;
-    color: #6EE7B7;
-    background: #10241E;
-    box-shadow: 0 0 16px rgba(16, 185, 129, 0.45);
-    transform: translateY(-1px);
-}
-
-.quick-pharmacy:hover {
-    border-color: #38BDF8;
-    color: #7DD3FC;
-    background: #102235;
-    box-shadow: 0 0 16px rgba(56, 189, 248, 0.45);
-    transform: translateY(-1px);
-}
-
-.quick-fuel:hover {
-    border-color: #F59E0B;
-    color: #FCD34D;
-    background: #261F14;
-    box-shadow: 0 0 16px rgba(245, 158, 11, 0.45);
-    transform: translateY(-1px);
-}
-
-.hazard-list-container {
-    max-height: 480px;
-    overflow-y: auto;
-    padding-right: 0.25rem;
-}
-
-.hazard-list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-}
-
-.hazard-item {
-    background: var(--bg-input);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    padding: 1rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    flex-wrap: wrap;
-    transition: all 0.15s ease;
-}
-
-.hazard-item:hover {
-    border-color: var(--border-strong);
-    background: var(--bg-card-hover);
-}
-
-.hazard-safe {
-    border-left: 4px solid var(--color-safe);
-}
-
-.hazard-warning {
-    border-left: 4px solid var(--color-warning);
-}
-
-.hazard-info {
-    flex: 1 1 240px;
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-}
-
-.hazard-top-line {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-}
-
-.hazard-name {
-    font-size: 0.88rem;
-    font-weight: 700;
-    color: var(--text-primary);
-}
-
-.hazard-address {
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    line-height: 1.35;
-}
-
-.hazard-meta {
-    display: flex;
-    gap: 0.75rem;
-    font-size: 0.72rem;
-    font-family: var(--font-mono);
-    color: var(--text-dim);
-    flex-wrap: wrap;
-}
-
-.hazard-dist {
-    color: var(--color-primary);
-    font-weight: 700;
 }
 
 .hazard-hours {

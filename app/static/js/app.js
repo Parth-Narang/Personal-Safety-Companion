@@ -76,9 +76,9 @@ const elements = {
     cabModel: document.getElementById('cab-model'),
     cabResultBox: document.getElementById('cab-result-box'),
 
-    // Safe Havens & Emergency Near Me Actions
-    hazardList: document.getElementById('hazard-list'),
-    btnRefreshHazards: document.getElementById('btn-refresh-hazards'),
+    // Emergency Services & WhatsApp Beacon
+    btnShareWhatsapp: document.getElementById('btn-share-whatsapp'),
+    btnShareWhatsappHub: document.getElementById('btn-share-whatsapp-hub'),
     btnMapsPolice: document.getElementById('btn-maps-police'),
     btnMapsHospital: document.getElementById('btn-maps-hospital'),
     btnMapsPharmacy: document.getElementById('btn-maps-pharmacy'),
@@ -105,7 +105,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initCabVerifier();
     initModalHandlers();
     initShareButtons();
-    loadHazards();
     updateLiveSafetyStatus(state.currentLatitude, state.currentLongitude);
 });
 
@@ -246,55 +245,76 @@ function initKeyboardShortcuts() {
     }
 }
 
-// --- Quick Share Utilities & 1-Tap Live Google Maps Emergency Intents ---
+// --- Real-Time Emergency Discovery & WhatsApp Safety Beacon ---
+
+function shareSituationToWhatsApp() {
+    const lat = state.currentLatitude;
+    const lon = state.currentLongitude;
+    const origin = document.getElementById('input-origin')?.value || 'Current Location';
+    const destination = document.getElementById('input-destination')?.value || 'Not specified';
+    const mode = document.getElementById('select-mode')?.value || 'Commute';
+    const vehicle = document.getElementById('cab-plate')?.value || 'Not registered';
+    const nowIST = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+
+    const text = 
+`🚨 *AEGISNET AI — EMERGENCY SAFETY BEACON* 🚨
+
+📍 *Live Location:* https://maps.google.com/?q=${lat},${lon}
+🧭 *Coordinates:* ${lat.toFixed(5)}° N, ${lon.toFixed(5)}° E
+🛡️ *Journey Status:* ${state.activeJourney ? 'ACTIVE MONITORED COMMUTE' : 'EMERGENCY BEACON ACTIVE'}
+🚩 *Origin:* ${origin}
+🏁 *Destination:* ${destination}
+🚗 *Mode / Vehicle:* ${mode} ${vehicle !== 'Not registered' ? `(${vehicle})` : ''}
+⏰ *Time (IST):* ${nowIST}
+
+⚠️ _I have triggered my safety beacon via AegisNet AI. Please monitor my location or dispatch assistance if I am unreachable._`;
+
+    const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    announceAssertive('Emergency safety beacon shared to WhatsApp.');
+}
 
 function initShareButtons() {
-    // 1. WhatsApp Live Location Broadcast
-    if (elements.btnShareLocationWhatsapp) {
-        elements.btnShareLocationWhatsapp.addEventListener('click', () => {
-            const lat = state.currentLatitude.toFixed(5);
-            const lon = state.currentLongitude.toFixed(5);
-            const mapsUrl = `https://maps.google.com/?q=${lat},${lon}`;
-            const timeStr = new Date().toLocaleTimeString('en-IN');
-            const message = `🛡️ *AegisNet AI Safety Broadcast*\nMy current live location as of ${timeStr}:\n📍 ${mapsUrl}\nStatus: Monitored via AegisNet Guardian`;
-            const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
-            window.open(waUrl, '_blank', 'noopener,noreferrer');
-        });
-    }
+    // 1. WhatsApp Safety Beacon Buttons
+    [elements.btnShareWhatsapp, elements.btnShareWhatsappHub, elements.btnShareLocationWhatsapp].forEach(btn => {
+        if (btn) {
+            btn.addEventListener('click', shareSituationToWhatsApp);
+        }
+    });
 
-    // 2. Police Station Near Me on Live Google Maps
+    // 2. Nearest Police Station (112) on Live Google Maps
     if (elements.btnMapsPolice) {
         elements.btnMapsPolice.addEventListener('click', () => {
             const url = `https://www.google.com/maps/search/police+station+near+me/@${state.currentLatitude},${state.currentLongitude},15z`;
             window.open(url, '_blank', 'noopener,noreferrer');
-            announceAssertive('Opening Google Maps search for nearby Police Stations.');
+            announceAssertive('Opening Google Maps search for nearest Police Stations.');
         });
     }
 
-    // 3. Hospital Emergency Near Me on Live Google Maps
+    // 3. Nearest Hospital & Trauma Center (102) on Live Google Maps
     if (elements.btnMapsHospital) {
         elements.btnMapsHospital.addEventListener('click', () => {
             const url = `https://www.google.com/maps/search/hospital+emergency+near+me/@${state.currentLatitude},${state.currentLongitude},15z`;
             window.open(url, '_blank', 'noopener,noreferrer');
-            announceAssertive('Opening Google Maps search for nearby Hospital Emergency Centers.');
+            announceAssertive('Opening Google Maps search for nearest Hospital Emergency Centers.');
         });
     }
 
-    // 4. 24/7 Pharmacy Near Me on Live Google Maps
+    // 4. 24/7 Chemist & Pharmacy on Live Google Maps
     if (elements.btnMapsPharmacy) {
         elements.btnMapsPharmacy.addEventListener('click', () => {
             const url = `https://www.google.com/maps/search/24+hour+pharmacy+near+me/@${state.currentLatitude},${state.currentLongitude},15z`;
             window.open(url, '_blank', 'noopener,noreferrer');
-            announceAssertive('Opening Google Maps search for nearby 24/7 Pharmacies.');
+            announceAssertive('Opening Google Maps search for 24/7 Pharmacies.');
         });
     }
 
-    // 5. Fuel Safe Stop Near Me on Live Google Maps
+    // 5. 24/7 Petrol Pump & Safe Stop on Live Google Maps
     if (elements.btnMapsFuel) {
         elements.btnMapsFuel.addEventListener('click', () => {
             const url = `https://www.google.com/maps/search/petrol+pump+near+me/@${state.currentLatitude},${state.currentLongitude},15z`;
             window.open(url, '_blank', 'noopener,noreferrer');
-            announceAssertive('Opening Google Maps search for nearby Fuel Stations and Lit Rest Stops.');
+            announceAssertive('Opening Google Maps search for nearby Petrol Pumps & Safe Stops.');
         });
     }
 }
@@ -821,127 +841,7 @@ function initCabVerifier() {
     });
 }
 
-// --- Practical Nearby Safe Havens with Real Directions, Info & Calling ---
-
-async function loadHazards() {
-    try {
-        const res = await fetch('/api/hazards/nearby', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                latitude: state.currentLatitude,
-                longitude: state.currentLongitude,
-                radius_km: 5.0
-            })
-        });
-
-        if (!res.ok) {
-            // Fallback to GET all hazards if nearby endpoint returns error
-            const fallbackRes = await fetch('/api/hazards');
-            if (fallbackRes.ok) {
-                const list = await fallbackRes.json();
-                renderHazardsList(list);
-            }
-            return;
-        }
-
-        const hazards = await res.json();
-        renderHazardsList(hazards);
-    } catch (e) {
-        console.error('Error loading nearby safe havens:', e);
-    }
-}
-
-function renderHazardsList(hazards) {
-    const safeCount = hazards.filter(h => h.hazard_type === 'SAFE_HAVEN').length;
-    if (elements.hudHavensCount) {
-        elements.hudHavensCount.textContent = `${safeCount} WITHIN REACH`;
-    }
-
-    if (!elements.hazardList) return;
-
-    if (!hazards || hazards.length === 0) {
-        elements.hazardList.innerHTML = `<li class="hazard-item"><p>No emergency locations found in immediate radius.</p></li>`;
-        return;
-    }
-
-    elements.hazardList.innerHTML = hazards.map(h => {
-        const isSafe = h.hazard_type === 'SAFE_HAVEN';
-        
-        // Format distance
-        let distStr = '';
-        if (h.distance_km !== null && h.distance_km !== undefined) {
-            if (h.distance_km < 1.0) {
-                distStr = `${Math.round(h.distance_km * 1000)} m away`;
-            } else {
-                distStr = `${h.distance_km.toFixed(1)} km away`;
-            }
-        } else {
-            const rawDist = calculateHaversineKm(state.currentLatitude, state.currentLongitude, h.latitude, h.longitude);
-            distStr = rawDist < 1.0 ? `${Math.round(rawDist * 1000)} m away` : `${rawDist.toFixed(1)} km away`;
-        }
-
-        // Category Tag & Color
-        let catTag = 'SAFE HAVEN';
-        let catClass = 'tag-safe';
-        const cat = h.category || '';
-        if (cat.includes('CAMPUS') || cat.includes('SECURITY')) {
-            catTag = 'CAMPUS SECURITY';
-            catClass = 'tag-metro';
-        } else if (cat.includes('POLICE')) {
-            catTag = 'POLICE 112';
-            catClass = 'tag-police';
-        } else if (cat.includes('HOSPITAL')) {
-            catTag = 'TRAUMA ER 102';
-            catClass = 'tag-hospital';
-        } else if (cat.includes('PHARMACY')) {
-            catTag = '24/7 PHARMACY';
-            catClass = 'tag-pharmacy';
-        } else if (cat.includes('METRO')) {
-            catTag = 'METRO CISF';
-            catClass = 'tag-metro';
-        } else if (cat.includes('FUEL')) {
-            catTag = 'FUEL SAFE STOP';
-            catClass = 'tag-fuel';
-        } else if (!isSafe) {
-            catTag = 'CAUTION ZONE';
-            catClass = 'tag-hazard';
-        }
-
-        const directionsUrl = `https://www.google.com/maps/dir/?api=1&origin=${state.currentLatitude},${state.currentLongitude}&destination=${h.latitude},${h.longitude}`;
-        const searchInfoUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.description + ' ' + (h.category || ''))}`;
-        const phone = h.phone || '112';
-        const hours = h.operating_hours || 'Open 24/7';
-        const address = h.address || `Lat: ${h.latitude.toFixed(4)}°N, Lon: ${h.longitude.toFixed(4)}°E`;
-
-        return `
-            <li class="hazard-item ${isSafe ? 'hazard-safe' : 'hazard-warning'}">
-                <div class="hazard-info">
-                    <div class="hazard-top-line">
-                        <strong class="hazard-name">${escapeHTML(h.description)}</strong>
-                        <span class="hazard-tag ${catClass}">${catTag}</span>
-                    </div>
-                    <p class="hazard-address">${escapeHTML(address)}</p>
-                    <div class="hazard-meta">
-                        <span class="hazard-dist">📍 ${distStr}</span>
-                        <span class="hazard-hours">⏰ ${escapeHTML(hours)}</span>
-                    </div>
-                </div>
-                <div class="hazard-actions">
-                    <a href="${directionsUrl}" target="_blank" rel="noopener" class="btn btn-sm btn-primary" aria-label="Turn-by-turn routing to ${escapeHTML(h.description)}">
-                        📍 Directions
-                    </a>
-                    <a href="${searchInfoUrl}" target="_blank" rel="noopener" class="btn btn-sm btn-secondary" aria-label="Search operational details for ${escapeHTML(h.description)}">
-                        🔍 View Info
-                    </a>
-                    <a href="tel:${escapeHTML(phone)}" class="btn btn-sm ${cat.includes('POLICE') ? 'btn-panic' : 'btn-safe'}" aria-label="Call emergency desk ${escapeHTML(phone)}">
-                        📞 Call Desk (${escapeHTML(phone)})
-                    </a>
-                </div>
-            </li>
-        `;
-    }).join('');
-}
+// --- Distance Utility ---
 
 function calculateHaversineKm(lat1, lon1, lat2, lon2) {
     const R = 6371.0;
