@@ -1,6 +1,6 @@
 /**
- * AegisNet AI — Frontend Application Logic (India Specialized Edition)
- * Adheres to WCAG 2.1 AA accessibility, keyboard traps, ERSS 112 integration, and real-time state sync.
+ * AegisNet AI — Complete Full-Stack Frontend Application Logic (India Edition)
+ * Fully wired for WCAG 2.1 AA accessibility, dynamic responsiveness, ERSS 112, and real-time state machine sync.
  */
 
 // Application State (Defaulted to New Delhi Central / Connaught Place: 28.6304, 77.2177)
@@ -13,7 +13,8 @@ const state = {
     isGracePeriod: false,
     graceRemaining: 30,
     currentLatitude: 28.6304,
-    currentLongitude: 77.2177
+    currentLongitude: 77.2177,
+    lastAssessedRecommendedInterval: 15
 };
 
 // DOM Elements
@@ -110,32 +111,45 @@ function initKeyboardShortcuts() {
             e.preventDefault();
             triggerInstantSOS('KEYBOARD_SHORTCUT_PANIC_112');
         }
+        if (e.key === 'Escape') {
+            closeAllModals();
+        }
     });
 
-    elements.btnInstantSos.addEventListener('click', () => {
-        triggerInstantSOS('MANUAL_PANIC_BUTTON_112');
-    });
+    if (elements.btnInstantSos) {
+        elements.btnInstantSos.addEventListener('click', () => {
+            triggerInstantSOS('MANUAL_PANIC_BUTTON_112');
+        });
+    }
 }
 
 // --- Form & Journey Management ---
 
 function initFormHandlers() {
-    elements.journeyForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        await startMonitoredJourney();
-    });
+    if (elements.journeyForm) {
+        elements.journeyForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await startMonitoredJourney();
+        });
+    }
 
-    elements.btnAssessRisk.addEventListener('click', async () => {
-        await evaluateRouteRisk();
-    });
+    if (elements.btnAssessRisk) {
+        elements.btnAssessRisk.addEventListener('click', async () => {
+            await evaluateRouteRisk();
+        });
+    }
 
-    elements.btnCheckInNow.addEventListener('click', async () => {
-        await performSafetyCheckIn();
-    });
+    if (elements.btnCheckInNow) {
+        elements.btnCheckInNow.addEventListener('click', async () => {
+            await performSafetyCheckIn();
+        });
+    }
 
-    elements.btnCompleteJourney.addEventListener('click', async () => {
-        await completeActiveJourney();
-    });
+    if (elements.btnCompleteJourney) {
+        elements.btnCompleteJourney.addEventListener('click', async () => {
+            await completeActiveJourney();
+        });
+    }
 }
 
 async function startMonitoredJourney() {
@@ -175,9 +189,9 @@ async function startMonitoredJourney() {
         state.activeJourney = journey;
 
         // Transition UI to Active Guard Mode
+        elements.journeyForm.classList.add('hidden');
         elements.activeJourneyPanel.classList.remove('hidden');
         elements.activeJourneyIdBadge.textContent = `ID: ${journey.journey_id}`;
-        elements.journeyForm.classList.add('hidden');
 
         updateStatusBadge('safe', '112 ESCORT ACTIVE');
         announceAssertive('Monitored Indian transit journey activated. Safety timers running.');
@@ -186,10 +200,11 @@ async function startMonitoredJourney() {
         state.totalCheckInSeconds = intervalMin * 60;
         state.remainingSeconds = state.totalCheckInSeconds;
         state.isGracePeriod = false;
+        updateTimerDisplay();
         startCountdownTimer();
         startBackgroundStateTicker();
 
-        appendChatMessage('guardian', `Journey to "${dest}" is now under active guard. Check-in due every ${intervalMin} minutes. ERSS 112 linked.`);
+        appendChatMessage('guardian', `Journey to "${dest}" is now under active guard. Check-in due every ${intervalMin} minutes. ERSS 112 is synced.`);
     } catch (err) {
         alert('Could not start journey: ' + err.message);
     } finally {
@@ -212,10 +227,11 @@ async function performSafetyCheckIn() {
         const updated = await res.json();
         state.activeJourney = updated;
 
-        // Reset timer
+        // Reset timer immediately
         state.remainingSeconds = state.totalCheckInSeconds;
         state.isGracePeriod = false;
         elements.gracePeriodBanner.classList.add('hidden');
+        updateTimerDisplay();
         updateStatusBadge('safe', '112 ESCORT ACTIVE');
         announceAssertive('Safety confirmed. Countdown reset.');
         appendChatMessage('guardian', 'Safety check-in confirmed. Timer reset. Surakshit rahiye.');
@@ -237,8 +253,10 @@ async function completeActiveJourney() {
         clearInterval(state.stateMachineTickerInterval);
         state.activeJourney = null;
 
+        // Reset display
         elements.activeJourneyPanel.classList.add('hidden');
         elements.journeyForm.classList.remove('hidden');
+        elements.gracePeriodBanner.classList.add('hidden');
         updateStatusBadge('idle', 'SYSTEM STANDBY');
         announceAssertive('Journey safely completed. Escort deactivated.');
         appendChatMessage('guardian', 'Safe arrival confirmed! Journey escort concluded successfully.');
@@ -290,7 +308,7 @@ function updateTimerDisplay() {
 function startBackgroundStateTicker() {
     if (state.stateMachineTickerInterval) clearInterval(state.stateMachineTickerInterval);
 
-    // Poll backend state machine every 10 seconds & simulate coordinate stream
+    // Poll backend state machine every 8 seconds & simulate coordinate stream
     state.stateMachineTickerInterval = setInterval(async () => {
         if (!state.activeJourney) return;
 
@@ -323,7 +341,7 @@ function startBackgroundStateTicker() {
         } catch (e) {
             console.error('State ticker error:', e);
         }
-    }, 10000);
+    }, 8000);
 }
 
 // --- Instant SOS Trigger (ERSS 112 & WhatsApp Payload) ---
@@ -358,20 +376,33 @@ async function triggerInstantSOS(triggerType) {
 }
 
 function showSOSModal(alertData) {
+    const lat = alertData.last_known_location?.latitude.toFixed(4) || '28.6304';
+    const lon = alertData.last_known_location?.longitude.toFixed(4) || '77.2177';
+    const mapsUrl = `https://maps.google.com/?q=${lat},${lon}`;
+    const waText = encodeURIComponent(alertData.whatsapp_sos_payload || `EMERGENCY ALERT: Location: ${mapsUrl}`);
+
     elements.sosModalBody.innerHTML = `
-        <div style="background: rgba(225,29,72,0.15); border: 1px solid #E11D48; padding: 0.85rem; margin-bottom: 0.85rem; font-family: monospace;">
+        <div style="background: rgba(225,29,72,0.18); border: 2px solid #E11D48; padding: 1rem; margin-bottom: 1rem; font-family: var(--font-mono);">
+            <p style="font-weight: 800; color: #FFA4B0; font-size: 0.9rem; margin-bottom: 0.5rem;">🚨 112 EMERGENCY DISPATCH ACTIVE</p>
             <p><strong>ALERT ID:</strong> ${alertData.alert_id}</p>
-            <p><strong>TRIGGER:</strong> ${alertData.trigger_type}</p>
-            <p><strong>NATIONAL HELPLINE:</strong> ${alertData.national_emergency_helpline_112 || '112 (ERSS Active)'}</p>
-            <p><strong>WOMEN SAFETY:</strong> ${alertData.women_helpline_1091 || '1091 (Women in Distress)'}</p>
-            <p><strong>GPS COORDINATES:</strong> ${alertData.last_known_location?.latitude.toFixed(4) || '28.6304'}°N, ${alertData.last_known_location?.longitude.toFixed(4) || '77.2177'}°E</p>
+            <p><strong>TRIGGER TYPE:</strong> ${alertData.trigger_type}</p>
+            <p><strong>GPS COORDINATES:</strong> <a href="${mapsUrl}" target="_blank" rel="noopener" style="color: #38BDF8; text-decoration: underline;">${lat}°N, ${lon}°E (View on Google Maps)</a></p>
+            <p><strong>RECIPIENTS NOTIFIED:</strong> ${alertData.recipients_notified.join(', ')}</p>
         </div>
+
+        <div style="display: flex; gap: 0.6rem; margin-bottom: 1rem; flex-wrap: wrap;">
+            <a href="tel:112" class="btn btn-panic" style="flex: 1 1 140px; text-decoration: none;">📞 CALL 112 ERSS</a>
+            <a href="tel:1091" class="btn btn-panic" style="flex: 1 1 140px; text-decoration: none;">🛡️ CALL 1091 (WOMEN)</a>
+            <a href="https://api.whatsapp.com/send?text=${waText}" target="_blank" rel="noopener" class="btn btn-safe" style="flex: 1 1 180px; text-decoration: none;">📱 SHARE ON WHATSAPP</a>
+        </div>
+
         ${alertData.whatsapp_sos_payload ? `
-        <div style="background: #131620; border: 1px solid #262C3D; padding: 0.75rem; margin-bottom: 0.85rem;">
-            <strong style="color: #10B981;">📱 Formatted WhatsApp Distress Beacon:</strong>
-            <pre style="white-space: pre-wrap; font-size: 0.75rem; color: #C7C6CB; margin-top: 0.35rem;">${escapeHTML(alertData.whatsapp_sos_payload)}</pre>
+        <div style="background: #131620; border: 1px solid #262C3D; padding: 0.85rem; margin-bottom: 1rem;">
+            <strong style="color: #10B981;">📱 Formatted WhatsApp Distress Broadcast:</strong>
+            <pre style="white-space: pre-wrap; font-size: 0.75rem; color: #C7C6CB; margin-top: 0.4rem; line-height: 1.45;">${escapeHTML(alertData.whatsapp_sos_payload)}</pre>
         </div>` : ''}
-        <p style="font-size: 0.75rem; color: #C7C6CB;">${escapeHTML(alertData.instructions_for_responder)}</p>
+        
+        <p style="font-size: 0.75rem; color: #C7C6CB; line-height: 1.45;">${escapeHTML(alertData.instructions_for_responder)}</p>
     `;
     elements.sosModal.classList.remove('hidden');
 }
@@ -398,6 +429,9 @@ function initChatHandler() {
         appendChatMessage('user', msg);
         elements.chatInput.value = '';
 
+        // Show typing indicator
+        const typingEl = showTypingIndicator();
+
         try {
             const res = await fetch('/api/ai/chat', {
                 method: 'POST',
@@ -409,7 +443,9 @@ function initChatHandler() {
                 })
             });
 
-            if (!res.ok) throw new Error('Chat failed');
+            removeTypingIndicator(typingEl);
+
+            if (!res.ok) throw new Error('Chat request failed');
             const data = await res.json();
 
             appendChatMessage('guardian', data.reply);
@@ -420,13 +456,33 @@ function initChatHandler() {
                     triggerInstantSOS('SILENT_DISTRESS_HINGLISH_TRIGGER');
                 } else {
                     updateStatusBadge('warning', '112 VIGILANCE');
-                    announceAssertive('Guardian alert: Heightened vigilance and 3-min ping active.');
+                    announceAssertive('Guardian alert: Heightened vigilance active.');
                 }
             }
         } catch (err) {
-            appendChatMessage('guardian', 'Aegis Guardian India is active. Surakshit rahiye.');
+            removeTypingIndicator(typingEl);
+            appendChatMessage('guardian', 'Aegis Guardian India active. Surakshit rahiye aur bataye agar koi pareshani ho.');
         }
     });
+}
+
+function showTypingIndicator() {
+    const typingDiv = document.createElement('div');
+    typingDiv.className = 'chat-typing-indicator';
+    typingDiv.id = 'chat-typing-indicator';
+    typingDiv.textContent = '⚡ Aegis Guardian India is analyzing...';
+    elements.chatWindow.appendChild(typingDiv);
+    elements.chatWindow.scrollTop = elements.chatWindow.scrollHeight;
+    return typingDiv;
+}
+
+function removeTypingIndicator(el) {
+    if (el && el.parentNode) {
+        el.parentNode.removeChild(el);
+    } else {
+        const fallback = document.getElementById('chat-typing-indicator');
+        if (fallback) fallback.remove();
+    }
 }
 
 function appendChatMessage(role, text) {
@@ -444,7 +500,12 @@ async function evaluateRouteRisk() {
     const dest = elements.inputDestination.value.trim();
     const mode = elements.selectMode.value;
 
-    elements.riskModalBody.innerHTML = '<p>Evaluating Indian transit corridor with Google Gemini Context Engine...</p>';
+    elements.riskModalBody.innerHTML = `
+        <div style="text-align: center; padding: 1.5rem 0;">
+            <p style="color: #38BDF8; font-weight: 700;">⚡ Evaluating Indian transit corridor with Google Gemini AI...</p>
+            <p style="color: #797980; font-size: 0.75rem; margin-top: 0.35rem;">Analyzing lighting conditions, CISF metro corridors, and police safe havens.</p>
+        </div>
+    `;
     elements.riskModal.classList.remove('hidden');
 
     try {
@@ -456,35 +517,48 @@ async function evaluateRouteRisk() {
                 destination_name: dest,
                 transport_mode: mode,
                 current_time_str: new Date().toLocaleTimeString(),
-                neighborhood_context: "Solo commuter evening transit in Delhi NCR corridor"
+                neighborhood_context: "Commuter safety risk evaluation in Delhi NCR corridor"
             })
         });
 
         if (!res.ok) throw new Error('Risk assessment failed');
         const data = await res.json();
+        state.lastAssessedRecommendedInterval = data.recommended_check_in_frequency_minutes || 15;
+
+        const scoreColor = data.risk_score_percent >= 70 ? '#E11D48' : data.risk_score_percent >= 40 ? '#F59E0B' : '#10B981';
 
         elements.riskModalBody.innerHTML = `
-            <div style="margin-bottom: 0.85rem;">
-                <p><strong>Assessed Risk Level:</strong> <span style="color: ${data.risk_level === 'LOW' ? '#10B981' : data.risk_level === 'MEDIUM' ? '#F59E0B' : '#E11D48'}; font-weight: 800;">${data.risk_level} (${data.risk_score_percent}%)</span></p>
-                <p><strong>Recommended Check-in:</strong> Every ${data.recommended_check_in_frequency_minutes} minutes</p>
+            <div style="margin-bottom: 1rem; background: #131620; padding: 1rem; border: 1px solid #262C3D;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <strong>CALCULATED RISK LEVEL:</strong>
+                    <span style="background: ${scoreColor}; color: #090A0F; padding: 0.25rem 0.6rem; font-weight: 800; font-size: 0.75rem;">${data.risk_level} (${data.risk_score_percent}%)</span>
+                </div>
+                <div style="height: 6px; background: #1E2021; overflow: hidden; margin-top: 0.4rem;">
+                    <div style="width: ${data.risk_score_percent}%; height: 100%; background: ${scoreColor};"></div>
+                </div>
+                <p style="font-size: 0.72rem; color: #C7C6CB; margin-top: 0.5rem;">
+                    <strong>Recommended Ping Interval:</strong> Every ${data.recommended_check_in_frequency_minutes} minutes
+                </p>
             </div>
-            <div style="margin-bottom: 0.85rem;">
-                <strong>Identified Vulnerabilities:</strong>
-                <ul style="margin-left: 1.25rem; margin-top: 0.25rem;">
+
+            <div style="margin-bottom: 1rem;">
+                <strong style="color: #FFA4B0;">⚠️ Key Vulnerabilities Identified:</strong>
+                <ul style="margin-left: 1.25rem; margin-top: 0.35rem; font-size: 0.78rem;">
                     ${data.key_vulnerabilities.map(v => `<li>${escapeHTML(v)}</li>`).join('')}
                 </ul>
             </div>
-            <div style="margin-bottom: 0.85rem;">
-                <strong>Aegis Guardian Recommendations (India):</strong>
-                <ul style="margin-left: 1.25rem; margin-top: 0.25rem;">
+
+            <div style="margin-bottom: 1rem;">
+                <strong style="color: #10B981;">🛡️ Aegis Guardian Safety Recommendations:</strong>
+                <ul style="margin-left: 1.25rem; margin-top: 0.35rem; font-size: 0.78rem;">
                     ${data.safe_recommendations.map(r => `<li>${escapeHTML(r)}</li>`).join('')}
                 </ul>
             </div>
-            <p style="color: #C7C6CD; border-left: 2px solid #C7C6CD; padding-left: 0.5rem;"><em>"${escapeHTML(data.persona_guardian_message)}"</em></p>
-        `;
 
-        // Automatically set recommended interval in dropdown
-        elements.inputInterval.value = String(data.recommended_check_in_frequency_minutes <= 5 ? 5 : data.recommended_check_in_frequency_minutes <= 10 ? 10 : 15);
+            <p style="color: #C7C6CD; border-left: 3px solid #38BDF8; padding-left: 0.65rem; font-style: italic;">
+                "${escapeHTML(data.persona_guardian_message)}"
+            </p>
+        `;
     } catch (err) {
         elements.riskModalBody.innerHTML = `<p style="color: #E11D48;">Error assessing risk: ${err.message}</p>`;
     }
@@ -493,6 +567,8 @@ async function evaluateRouteRisk() {
 // --- Indian Vehicle & Auto/Cab Verifier ---
 
 function initCabVerifier() {
+    if (!elements.cabVerifyForm) return;
+
     elements.cabVerifyForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const driver = elements.cabDriverName.value.trim();
@@ -500,7 +576,7 @@ function initCabVerifier() {
         const model = elements.cabModel.value.trim();
 
         if (!plate && !driver) {
-            alert('Please enter at least a license plate or driver name.');
+            alert('Please enter at least a vehicle number plate or driver name.');
             return;
         }
 
@@ -512,31 +588,37 @@ function initCabVerifier() {
                     driver_name: driver,
                     license_plate: plate,
                     vehicle_model: model,
-                    booking_service_name: "Indian Rideshare / Auto / Taxi"
+                    booking_service_name: "Indian Transit (Ola / Uber / Auto)"
                 })
             });
 
-            if (!res.ok) throw new Error('Verification failed');
+            if (!res.ok) throw new Error('Verification request failed');
             const data = await res.json();
+
+            const isVerified = data.verification_status === 'VERIFIED';
+            const statusColor = isVerified ? '#10B981' : '#F59E0B';
 
             elements.cabResultBox.classList.remove('hidden');
             elements.cabResultBox.innerHTML = `
-                <p><strong>Status:</strong> <span style="color: ${data.verification_status === 'VERIFIED' ? '#10B981' : '#F59E0B'}; font-weight: 800;">${data.verification_status}</span></p>
-                <div class="cab-token-badge">Security Token: ${data.tamper_proof_token}</div>
-                <p style="margin-top: 0.35rem;"><strong>Safety Checklist:</strong></p>
-                <ul style="margin-left: 1.25rem; font-size: 0.75rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #262C3D; padding-bottom: 0.4rem; margin-bottom: 0.5rem;">
+                    <strong>VERIFICATION RESULT:</strong>
+                    <span style="background: ${statusColor}; color: #090A0F; padding: 0.2rem 0.5rem; font-weight: 800; font-size: 0.72rem;">${data.verification_status}</span>
+                </div>
+                <div><span class="cab-token-badge">TOKEN: ${data.tamper_proof_token}</span></div>
+                <p style="margin-top: 0.4rem; font-weight: 700; color: #C7C6CD;">Mandatory Safety Checklist:</p>
+                <ul style="margin-left: 1.25rem; font-size: 0.75rem; margin-top: 0.25rem;">
                     ${data.safety_checklist.map(c => `<li>${escapeHTML(c)}</li>`).join('')}
                 </ul>
-                <p style="margin-top: 0.35rem; color: #94A3B8;"><em>${escapeHTML(data.guardian_advice)}</em></p>
+                <p style="margin-top: 0.5rem; color: #94A3B8; font-style: italic;">${escapeHTML(data.guardian_advice)}</p>
             `;
-            announceAssertive(`Vehicle verification completed. Token ${data.tamper_proof_token}`);
+            announceAssertive(`Vehicle verification completed. Status: ${data.verification_status}. Token: ${data.tamper_proof_token}`);
         } catch (err) {
             alert('Verification error: ' + err.message);
         }
     });
 }
 
-// --- Community Hazards ---
+// --- Community Hazards & Safe Havens ---
 
 async function loadHazards() {
     try {
@@ -544,40 +626,90 @@ async function loadHazards() {
         if (!res.ok) return;
         const hazards = await res.json();
 
-        elements.hazardList.innerHTML = hazards.map(h => `
-            <li class="hazard-item ${h.hazard_type === 'SAFE_HAVEN' ? 'hazard-safe' : 'hazard-warning'}">
-                <div>
-                    <strong>${escapeHTML(h.description)}</strong>
-                    <br><small>Lat: ${h.latitude.toFixed(4)}°N, Lon: ${h.longitude.toFixed(4)}°E</small>
-                </div>
-                <span class="hazard-tag">
-                    ${h.hazard_type.replace('_', ' ')}
-                </span>
-            </li>
-        `).join('');
+        elements.hazardList.innerHTML = hazards.map(h => {
+            const isSafe = h.hazard_type === 'SAFE_HAVEN';
+            const dist = calculateHaversineKm(state.currentLatitude, state.currentLongitude, h.latitude, h.longitude);
+            return `
+                <li class="hazard-item ${isSafe ? 'hazard-safe' : 'hazard-warning'}">
+                    <div>
+                        <strong>${escapeHTML(h.description)}</strong>
+                        <br><small style="color: #797980;">${dist.toFixed(1)} KM AWAY • Lat: ${h.latitude.toFixed(4)}°N, Lon: ${h.longitude.toFixed(4)}°E</small>
+                    </div>
+                    <span class="hazard-tag">
+                        ${h.hazard_type.replace('_', ' ')}
+                    </span>
+                </li>
+            `;
+        }).join('');
     } catch (e) {
         console.error('Error loading hazards:', e);
     }
 }
 
-elements.btnRefreshHazards.addEventListener('click', loadHazards);
+function calculateHaversineKm(lat1, lon1, lat2, lon2) {
+    const R = 6371.0;
+    const dLat = (lat2 - lat1) * (Math.PI / 180.0);
+    const dLon = (lon2 - lon1) * (Math.PI / 180.0);
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(lat1 * (Math.PI / 180.0)) * Math.cos(lat2 * (Math.PI / 180.0)) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+}
+
+if (elements.btnRefreshHazards) {
+    elements.btnRefreshHazards.addEventListener('click', loadHazards);
+}
 
 // --- Modal Handlers & Helpers ---
 
 function initModalHandlers() {
-    elements.btnCloseRiskModal.addEventListener('click', () => elements.riskModal.classList.add('hidden'));
-    elements.btnAcceptRiskPlan.addEventListener('click', () => elements.riskModal.classList.add('hidden'));
+    if (elements.btnCloseRiskModal) {
+        elements.btnCloseRiskModal.addEventListener('click', () => elements.riskModal.classList.add('hidden'));
+    }
+    if (elements.btnAcceptRiskPlan) {
+        elements.btnAcceptRiskPlan.addEventListener('click', () => {
+            elements.riskModal.classList.add('hidden');
+            if (state.lastAssessedRecommendedInterval && elements.inputInterval) {
+                elements.inputInterval.value = String(state.lastAssessedRecommendedInterval <= 5 ? 5 : state.lastAssessedRecommendedInterval <= 10 ? 10 : 15);
+            }
+        });
+    }
 
-    elements.btnCloseSosModal.addEventListener('click', () => elements.sosModal.classList.add('hidden'));
-    elements.btnDismissSos.addEventListener('click', () => {
-        elements.sosModal.classList.add('hidden');
-        updateStatusBadge('idle', 'SYSTEM STANDBY');
+    if (elements.btnCloseSosModal) {
+        elements.btnCloseSosModal.addEventListener('click', () => elements.sosModal.classList.add('hidden'));
+    }
+    if (elements.btnDismissSos) {
+        elements.btnDismissSos.addEventListener('click', () => {
+            elements.sosModal.classList.add('hidden');
+            updateStatusBadge('idle', 'SYSTEM STANDBY');
+        });
+    }
+
+    // Backdrop click close
+    [elements.riskModal, elements.sosModal].forEach(modal => {
+        if (modal) {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.add('hidden');
+                }
+            });
+        }
     });
 }
 
+function closeAllModals() {
+    if (elements.riskModal) elements.riskModal.classList.add('hidden');
+    if (elements.sosModal) elements.sosModal.classList.add('hidden');
+}
+
 function updateStatusBadge(type, text) {
-    elements.globalStatusBadge.className = `status-badge status-${type}`;
-    elements.globalStatusText.textContent = text;
+    if (elements.globalStatusBadge) {
+        elements.globalStatusBadge.className = `status-badge status-${type}`;
+    }
+    if (elements.globalStatusText) {
+        elements.globalStatusText.textContent = text;
+    }
 }
 
 function escapeHTML(str) {
