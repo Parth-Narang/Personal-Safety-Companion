@@ -3,9 +3,9 @@
 [![Hackathon Track: Safety Net](https://img.shields.io/badge/Theme-Safety%20Net-critical)](https://hacktoskill.com)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/Framework-FastAPI-009688)](https://fastapi.tiangolo.com)
-[![Google Gemini SDK](https://img.shields.io/badge/AI-Google%20Gemini%202.5%2FFlash-4285F4)](https://ai.google.dev)
+[![Google Gemini SDK](https://img.shields.io/badge/AI-Google%20Gemini%201.5%2F2.5%20Flash-4285F4)](https://ai.google.dev)
 [![WCAG 2.1 AA](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-success)](https://www.w3.org/WAI/WCAG21/quickref/)
-[![Tests](https://img.shields.io/badge/Tests-17%20Passed%20(100%25)-brightgreen)](file:///tests)
+[![Tests](https://img.shields.io/badge/Tests-18%20Passed%20(100%25)-brightgreen)](file:///tests)
 [![India ERSS](https://img.shields.io/badge/ERSS-112%20Integrated-red)](https://112.gov.in)
 
 ---
@@ -15,23 +15,23 @@
 - **Vertical**: **Personal Safety ("Safety Net")** — Specifically tailored for Indian college students, solo female commuters, auto-rickshaw/cab passengers, and late-night metro commuters.
 - **Assistant Persona**: **"Aegis Guardian India"**
   - **Tone**: Vigilant, composed, culturally attuned, and deterministic under duress.
-  - **Multilingual / Hinglish Understanding**: Natively recognizes subtle duress and emergency phrases in English, Hindi, and Hinglish (e.g., *"bhaiya galat rasta le rahe hain"*, *"dar lag raha hai"*, *"driver phone pe lad raha hai"*).
-  - **Stealth & Cultural Safewords**: Supports covert cultural safe phrases (e.g., *"chai peete hain"*, *"gulab jamun"*).
-  - **Persona Logic**: Aegis Guardian India continuously evaluates Indian transit signals (metro gates, auto meters, dark underpasses, RTO vehicle registration numbers) without fatiguing the user. When distress is flagged, it holds a reassuring demeanor in chat while immediately initiating background 112 ERSS and WhatsApp distress beacon dispatches.
+  - **Multilingual / Hinglish Understanding**: Natively recognizes subtle duress and emergency phrases in English, Hindi, and Hinglish (e.g., *"bhaiya galat rasta le rahe hain"*, *"dar lag raha hai"*, *"driver ajeeb behave kar raha hai"*).
+  - **Stealth & Cultural Safewords**: Supports covert cultural safe phrases (e.g., *"chai peete hain"*, *"green apples"*).
+  - **Persona Logic**: Aegis Guardian India continuously evaluates Indian transit signals (metro gates, auto routes, dark underpasses) without fatiguing the user. When distress is flagged, it holds a reassuring demeanor in chat while immediately initiating background 112 ERSS and WhatsApp distress beacon dispatches.
 
 ---
 
 ## 2. Problem Statement Alignment & Objectives
 
 ### Problem Statement:
-Indian students and solo commuters frequently navigate poorly-lit underpasses, unverified auto-rickshaws, or unfamiliar rideshares where physical panic buttons are conspicuous and dangerous to press in front of aggressors. Standard emergency systems lack contextual understanding of Indian colloquial language and road conditions.
+Indian students and solo commuters frequently navigate poorly-lit corridors, unverified auto-rickshaws, or unfamiliar transit routes where physical panic buttons are conspicuous and dangerous to press in front of aggressors. Standard emergency systems lack contextual understanding of Indian colloquial language and road conditions.
 
 ### Key Objectives of AegisNet AI (India):
 1. **Active Vigilance with Indian ERSS 112 Integration**: Automated timed check-ins with deterministic auto-escalation to India's National Emergency Response Support System (112) and Women Safety Helpline (1091).
-2. **Hinglish & Multilingual Silent Distress NLP**: Understand coded duress, Hindi/Hinglish distress cues, and custom safewords via Google Gemini NLP.
-3. **Indian Vehicle (RTO) & Driver Verification**: Pre-trip verification of auto-rickshaws, Ola/Uber cabs, and state buses with RTO plate format regex (`DL 01 AB 1234`, `HR 26 DQ 5555`) and tamper-proof security tokens (`IND-VRF-XXXXXX`).
-4. **WhatsApp Emergency Beacon Generator**: Generates formatted, instantaneous WhatsApp distress broadcasts with live Indian GPS coordinates (`28.6304° N, 77.2177° E`) and Google Maps links.
-5. **Zero Feature Creep**: Dedicated exclusively to protecting human safety and accelerating emergency dispatch.
+2. **Hinglish & Multilingual Silent Distress NLP**: Understand coded duress, Hindi/Hinglish distress cues, and custom safewords via Google Gemini NLP with Free-Tier quota rate-limiting and in-memory LRU caching.
+3. **Places Autocomplete & Live Geocoding**: Real-time debounced address search via FastAPI proxy (`/api/places/autocomplete`) resolving exact Indian localities and GPS coordinates.
+4. **Real-Time Emergency Services & Google Maps Action Hub**: Direct 1-tap navigation to nearby Police Stations (112), 24/7 Hospitals (102), Pharmacies, and Petrol Pumps from live GPS.
+5. **WhatsApp Emergency Beacon Generator**: Instant formatted WhatsApp distress broadcast with live Google Maps link, coordinates, transit mode, and IST timestamp.
 
 ---
 
@@ -194,7 +194,7 @@ AegisNet AI contains a comprehensive automated unit and integration test suite l
 # Run pytest with verbose output
 python -m pytest -v
 ```
-**Test Results**: **16 / 16 tests passing (100% pass rate) in < 0.15 seconds** with full mock coverage for offline execution.
+**Test Results**: **18 / 18 tests passing (100% pass rate) in < 0.35 seconds** with full mock coverage for offline execution.
 
 ---
 
