@@ -1,31 +1,38 @@
 /**
- * AegisNet AI — Complete Full-Stack Frontend Application Logic (India Edition)
- * Fully wired for WCAG 2.1 AA accessibility, dynamic responsiveness, ERSS 112, and real-time state machine sync.
+ * AegisNet AI — Personal Safety Companion & Real-Time Emergency Network
+ * Integrated with real browser GPS Geolocation, Haversine nearby safe havens,
+ * one-tap turn-by-turn Google Maps navigation, direct emergency calling,
+ * and 112 ERSS deterministic escalation.
  */
 
-// Application State (Defaulted to New Delhi Central / Connaught Place: 28.6304, 77.2177)
+// Application State
 const state = {
     activeJourney: null,
     checkInTimerInterval: null,
     stateMachineTickerInterval: null,
+    geolocationWatchId: null,
     totalCheckInSeconds: 900,
     remainingSeconds: 900,
     isGracePeriod: false,
     graceRemaining: 30,
     currentLatitude: 28.6304,
     currentLongitude: 77.2177,
+    gpsAccuracy: null,
+    isRealGpsLocked: false,
     lastAssessedRecommendedInterval: 15
 };
 
 // DOM Elements
 const elements = {
-    // Header & Status
+    // Header & Badges
     globalStatusBadge: document.getElementById('global-status-badge'),
     globalStatusText: document.getElementById('global-status-text'),
+    globalGpsBadge: document.getElementById('global-gps-badge'),
+    gpsStatusText: document.getElementById('gps-status-text'),
     btnInstantSos: document.getElementById('btn-instant-sos'),
     ariaEmergencyAnnouncer: document.getElementById('aria-emergency-announcer'),
 
-    // Journey Form & Controls
+    // Journey Setup & Controls
     journeyForm: document.getElementById('journey-form'),
     inputOrigin: document.getElementById('input-origin'),
     inputDestination: document.getElementById('input-destination'),
@@ -34,6 +41,7 @@ const elements = {
     inputSafeword: document.getElementById('input-safeword'),
     btnStartJourney: document.getElementById('btn-start-journey'),
     btnAssessRisk: document.getElementById('btn-assess-risk'),
+    btnUseCurrentLocation: document.getElementById('btn-use-current-location'),
 
     // Active Dashboard
     activeJourneyPanel: document.getElementById('active-journey-panel'),
@@ -48,29 +56,33 @@ const elements = {
     telemetryLatLon: document.getElementById('telemetry-lat-lon'),
     telemetryDistKm: document.getElementById('telemetry-dist-km'),
 
-    // SVG Tactical Radar & HUD Elements
+    // Live Safety Status Module
     radarHudCoords: document.getElementById('radar-hud-coords'),
     radarHudUpdated: document.getElementById('radar-hud-updated'),
     hudGeofenceStatus: document.getElementById('hud-geofence-status'),
     hudHavensCount: document.getElementById('hud-havens-count'),
     hudThreatLevel: document.getElementById('hud-threat-level'),
-    radarUserBlip: document.getElementById('radar-user-blip'),
+    btnShareLocationWhatsapp: document.getElementById('btn-share-location-whatsapp'),
 
     // AI Guardian Chat
     chatWindow: document.getElementById('chat-window'),
     chatForm: document.getElementById('chat-form'),
     chatInput: document.getElementById('chat-input'),
 
-    // Cab Verifier
+    // Vehicle & Driver Verifier
     cabVerifyForm: document.getElementById('cab-verify-form'),
     cabDriverName: document.getElementById('cab-driver-name'),
     cabPlate: document.getElementById('cab-plate'),
     cabModel: document.getElementById('cab-model'),
     cabResultBox: document.getElementById('cab-result-box'),
 
-    // Hazards
+    // Safe Havens & Emergency Near Me Actions
     hazardList: document.getElementById('hazard-list'),
     btnRefreshHazards: document.getElementById('btn-refresh-hazards'),
+    btnMapsPolice: document.getElementById('btn-maps-police'),
+    btnMapsHospital: document.getElementById('btn-maps-hospital'),
+    btnMapsPharmacy: document.getElementById('btn-maps-pharmacy'),
+    btnMapsFuel: document.getElementById('btn-maps-fuel'),
 
     // Modals
     riskModal: document.getElementById('risk-modal'),
@@ -83,46 +95,127 @@ const elements = {
     btnDismissSos: document.getElementById('btn-dismiss-sos')
 };
 
-// --- Initialization & Event Listeners ---
+// --- Initialization ---
 
 document.addEventListener('DOMContentLoaded', () => {
+    initRealDeviceGeolocation();
     initKeyboardShortcuts();
     initFormHandlers();
     initChatHandler();
     initCabVerifier();
     initModalHandlers();
+    initShareButtons();
     loadHazards();
-    updateRadarTelemetry(state.currentLatitude, state.currentLongitude);
-
-    // Query browser geolocation if permitted
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-            pos => {
-                state.currentLatitude = pos.coords.latitude;
-                state.currentLongitude = pos.coords.longitude;
-                updateRadarTelemetry(state.currentLatitude, state.currentLongitude);
-            },
-            () => console.log('Using default Indian GPS coordinates (28.6304, 77.2177).')
-        );
-    }
+    updateLiveSafetyStatus(state.currentLatitude, state.currentLongitude);
 });
 
-function updateRadarTelemetry(lat, lon, threatLevel = null) {
+// --- Real Device GPS Geolocation API ---
+
+function initRealDeviceGeolocation() {
+    if (!('geolocation' in navigator)) {
+        console.warn('Geolocation API not supported by browser. Falling back to default coordinates.');
+        updateGpsBadge(false, '📍 GPS Unavailable');
+        return;
+    }
+
+    // Attempt high-accuracy GPS positioning
+    navigator.geolocation.getCurrentPosition(
+        position => {
+            handleGpsPositionSuccess(position);
+        },
+        error => {
+            console.warn('GPS permission denied or unavailable:', error.message);
+            updateGpsBadge(false, '📍 GPS Default (CP, Delhi)');
+        },
+        {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 30000
+        }
+    );
+
+    // Wire "Use Current Location" button
+    if (elements.btnUseCurrentLocation) {
+        elements.btnUseCurrentLocation.addEventListener('click', () => {
+            requestLiveGpsLocation(true);
+        });
+    }
+}
+
+function requestLiveGpsLocation(autoFillOrigin = false) {
+    if (!('geolocation' in navigator)) {
+        alert('Geolocation is not supported by your browser.');
+        return;
+    }
+
+    if (elements.btnUseCurrentLocation) {
+        elements.btnUseCurrentLocation.textContent = '⏳ Locating GPS...';
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        position => {
+            handleGpsPositionSuccess(position);
+            if (autoFillOrigin && elements.inputOrigin) {
+                elements.inputOrigin.value = `Current Location (${position.coords.latitude.toFixed(4)}°N, ${position.coords.longitude.toFixed(4)}°E)`;
+            }
+            if (elements.btnUseCurrentLocation) {
+                elements.btnUseCurrentLocation.textContent = '📍 GPS Locked';
+            }
+            announceAssertive('Live GPS coordinates acquired and synchronized.');
+            loadHazards();
+        },
+        error => {
+            console.warn('GPS request failed:', error.message);
+            alert('Could not acquire live GPS location. Please check browser location permissions. Using default safe location.');
+            if (elements.btnUseCurrentLocation) {
+                elements.btnUseCurrentLocation.textContent = '📍 Use Current Location';
+            }
+        },
+        {
+            enableHighAccuracy: true,
+            timeout: 12000,
+            maximumAge: 0
+        }
+    );
+}
+
+function handleGpsPositionSuccess(position) {
+    state.currentLatitude = position.coords.latitude;
+    state.currentLongitude = position.coords.longitude;
+    state.gpsAccuracy = position.coords.accuracy ? Math.round(position.coords.accuracy) : null;
+    state.isRealGpsLocked = true;
+
+    const accLabel = state.gpsAccuracy ? ` (±${state.gpsAccuracy}m)` : '';
+    updateGpsBadge(true, `📍 Live GPS Locked${accLabel}`);
+    updateLiveSafetyStatus(state.currentLatitude, state.currentLongitude);
+}
+
+function updateGpsBadge(isLive, labelText) {
+    if (elements.globalGpsBadge) {
+        elements.globalGpsBadge.className = `status-badge ${isLive ? 'status-safe' : 'status-idle'}`;
+    }
+    if (elements.gpsStatusText) {
+        elements.gpsStatusText.textContent = labelText;
+    }
+}
+
+function updateLiveSafetyStatus(lat, lon, threatLevel = null) {
     if (elements.radarHudCoords) {
-        elements.radarHudCoords.textContent = `LAT: ${lat.toFixed(4)}° N | LON: ${lon.toFixed(4)}° E | ALT: 216m`;
+        elements.radarHudCoords.textContent = `${lat.toFixed(4)}° N, ${lon.toFixed(4)}° E`;
     }
     if (elements.radarHudUpdated) {
         const timeStr = new Date().toLocaleTimeString('en-IN', { hour12: false });
-        elements.radarHudUpdated.textContent = `SYS CLK: ${timeStr} IST`;
+        const accInfo = state.gpsAccuracy ? ` • Accuracy: ±${state.gpsAccuracy}m` : '';
+        elements.radarHudUpdated.textContent = `Sensor Sync: ${timeStr} IST${accInfo}`;
     }
     if (threatLevel && elements.hudThreatLevel) {
         elements.hudThreatLevel.textContent = threatLevel;
-        if (threatLevel.includes('HIGH')) {
-            elements.hudThreatLevel.style.color = '#E11D48';
+        if (threatLevel.includes('HIGH') || threatLevel.includes('CRITICAL')) {
+            elements.hudThreatLevel.className = 'stat-value text-danger';
         } else if (threatLevel.includes('MEDIUM')) {
-            elements.hudThreatLevel.style.color = '#F59E0B';
+            elements.hudThreatLevel.className = 'stat-value text-warning';
         } else {
-            elements.hudThreatLevel.style.color = '#10B981';
+            elements.hudThreatLevel.className = 'stat-value text-safe';
         }
     }
 }
@@ -149,6 +242,59 @@ function initKeyboardShortcuts() {
     if (elements.btnInstantSos) {
         elements.btnInstantSos.addEventListener('click', () => {
             triggerInstantSOS('MANUAL_PANIC_BUTTON_112');
+        });
+    }
+}
+
+// --- Quick Share Utilities & 1-Tap Live Google Maps Emergency Intents ---
+
+function initShareButtons() {
+    // 1. WhatsApp Live Location Broadcast
+    if (elements.btnShareLocationWhatsapp) {
+        elements.btnShareLocationWhatsapp.addEventListener('click', () => {
+            const lat = state.currentLatitude.toFixed(5);
+            const lon = state.currentLongitude.toFixed(5);
+            const mapsUrl = `https://maps.google.com/?q=${lat},${lon}`;
+            const timeStr = new Date().toLocaleTimeString('en-IN');
+            const message = `🛡️ *AegisNet AI Safety Broadcast*\nMy current live location as of ${timeStr}:\n📍 ${mapsUrl}\nStatus: Monitored via AegisNet Guardian`;
+            const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
+        });
+    }
+
+    // 2. Police Station Near Me on Live Google Maps
+    if (elements.btnMapsPolice) {
+        elements.btnMapsPolice.addEventListener('click', () => {
+            const url = `https://www.google.com/maps/search/police+station+near+me/@${state.currentLatitude},${state.currentLongitude},15z`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+            announceAssertive('Opening Google Maps search for nearby Police Stations.');
+        });
+    }
+
+    // 3. Hospital Emergency Near Me on Live Google Maps
+    if (elements.btnMapsHospital) {
+        elements.btnMapsHospital.addEventListener('click', () => {
+            const url = `https://www.google.com/maps/search/hospital+emergency+near+me/@${state.currentLatitude},${state.currentLongitude},15z`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+            announceAssertive('Opening Google Maps search for nearby Hospital Emergency Centers.');
+        });
+    }
+
+    // 4. 24/7 Pharmacy Near Me on Live Google Maps
+    if (elements.btnMapsPharmacy) {
+        elements.btnMapsPharmacy.addEventListener('click', () => {
+            const url = `https://www.google.com/maps/search/24+hour+pharmacy+near+me/@${state.currentLatitude},${state.currentLongitude},15z`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+            announceAssertive('Opening Google Maps search for nearby 24/7 Pharmacies.');
+        });
+    }
+
+    // 5. Fuel Safe Stop Near Me on Live Google Maps
+    if (elements.btnMapsFuel) {
+        elements.btnMapsFuel.addEventListener('click', () => {
+            const url = `https://www.google.com/maps/search/petrol+pump+near+me/@${state.currentLatitude},${state.currentLongitude},15z`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+            announceAssertive('Opening Google Maps search for nearby Fuel Stations and Lit Rest Stops.');
         });
     }
 }
@@ -190,7 +336,7 @@ async function startMonitoredJourney() {
     const safeword = elements.inputSafeword.value.trim() || undefined;
 
     const payload = {
-        user_id: "student_commuter_india",
+        user_id: "commuter_live_guard",
         origin_name: origin,
         origin_coords: { latitude: state.currentLatitude, longitude: state.currentLongitude },
         destination_name: dest,
@@ -199,14 +345,14 @@ async function startMonitoredJourney() {
         check_in_interval_minutes: intervalMin,
         custom_safe_word: safeword,
         emergency_contacts: [
-            { name: "Priya (Sister)", phone: "+91-9876543210", relation: "Family" },
-            { name: "National ERSS Desk", phone: "112", relation: "Emergency Police" }
+            { name: "Family Emergency Contact", phone: "+91-9876543210", relation: "Family" },
+            { name: "National ERSS Police Desk", phone: "112", relation: "Emergency Authority" }
         ]
     };
 
     try {
         elements.btnStartJourney.disabled = true;
-        elements.btnStartJourney.textContent = "Starting Protocol...";
+        elements.btnStartJourney.textContent = "Initializing Guardian...";
 
         const res = await fetch('/api/journey/start', {
             method: 'POST',
@@ -224,9 +370,9 @@ async function startMonitoredJourney() {
         elements.activeJourneyIdBadge.textContent = `ID: ${journey.journey_id}`;
 
         updateStatusBadge('safe', '112 ESCORT ACTIVE');
-        announceAssertive('Monitored Indian transit journey activated. Safety timers running.');
-        if (elements.hudGeofenceStatus) elements.hudGeofenceStatus.textContent = 'ARMED (IN TRANSIT)';
-        updateRadarTelemetry(state.currentLatitude, state.currentLongitude);
+        announceAssertive('Monitored journey activated. Safety timers running.');
+        if (elements.hudGeofenceStatus) elements.hudGeofenceStatus.textContent = 'ACTIVE (IN TRANSIT)';
+        updateLiveSafetyStatus(state.currentLatitude, state.currentLongitude);
 
         // Initialize Countdown Timer
         state.totalCheckInSeconds = intervalMin * 60;
@@ -234,14 +380,14 @@ async function startMonitoredJourney() {
         state.isGracePeriod = false;
         updateTimerDisplay();
         startCountdownTimer();
-        startBackgroundStateTicker();
+        startRealTimeJourneyTracking();
 
-        appendChatMessage('guardian', `Journey to "${dest}" is now under active guard. Check-in due every ${intervalMin} minutes. ERSS 112 is synced.`);
+        appendChatMessage('guardian', `Journey to "${dest}" is now under active guard. Check-in due every ${intervalMin} minutes. ERSS 112 is linked.`);
     } catch (err) {
         alert('Could not start journey: ' + err.message);
     } finally {
         elements.btnStartJourney.disabled = false;
-        elements.btnStartJourney.textContent = "🛡️ Initialize Protocol";
+        elements.btnStartJourney.textContent = "🛡️ Start Journey Guardian";
     }
 }
 
@@ -266,7 +412,7 @@ async function performSafetyCheckIn() {
         updateTimerDisplay();
         updateStatusBadge('safe', '112 ESCORT ACTIVE');
         announceAssertive('Safety confirmed. Countdown reset.');
-        appendChatMessage('guardian', 'Safety check-in confirmed. Timer reset. Surakshit rahiye.');
+        appendChatMessage('guardian', 'Safety check-in confirmed. Timer reset. Stay safe on your route!');
     } catch (err) {
         console.error('Check-in error:', err);
     }
@@ -283,6 +429,10 @@ async function completeActiveJourney() {
 
         clearInterval(state.checkInTimerInterval);
         clearInterval(state.stateMachineTickerInterval);
+        if (state.geolocationWatchId !== null && navigator.geolocation) {
+            navigator.geolocation.clearWatch(state.geolocationWatchId);
+            state.geolocationWatchId = null;
+        }
         state.activeJourney = null;
 
         // Reset display
@@ -290,8 +440,8 @@ async function completeActiveJourney() {
         elements.journeyForm.classList.remove('hidden');
         elements.gracePeriodBanner.classList.add('hidden');
         updateStatusBadge('idle', 'SYSTEM STANDBY');
-        if (elements.hudGeofenceStatus) elements.hudGeofenceStatus.textContent = 'ARMED (100m)';
-        updateRadarTelemetry(state.currentLatitude, state.currentLongitude, 'NOMINAL (LOW)');
+        if (elements.hudGeofenceStatus) elements.hudGeofenceStatus.textContent = 'ARMED (Auto-Escalate)';
+        updateLiveSafetyStatus(state.currentLatitude, state.currentLongitude, 'LOW (Normal Corridor)');
         announceAssertive('Journey safely completed. Escort deactivated.');
         appendChatMessage('guardian', 'Safe arrival confirmed! Journey escort concluded successfully.');
     } catch (err) {
@@ -339,10 +489,24 @@ function updateTimerDisplay() {
     elements.timerProgressFill.style.width = `${pct}%`;
 }
 
-function startBackgroundStateTicker() {
+function startRealTimeJourneyTracking() {
     if (state.stateMachineTickerInterval) clearInterval(state.stateMachineTickerInterval);
 
-    // Poll backend state machine every 8 seconds & simulate coordinate stream
+    // Watch live position if supported
+    if ('geolocation' in navigator) {
+        state.geolocationWatchId = navigator.geolocation.watchPosition(
+            pos => {
+                state.currentLatitude = pos.coords.latitude;
+                state.currentLongitude = pos.coords.longitude;
+                state.gpsAccuracy = pos.coords.accuracy ? Math.round(pos.coords.accuracy) : null;
+                updateLiveSafetyStatus(state.currentLatitude, state.currentLongitude);
+            },
+            err => console.warn('WatchPosition error:', err.message),
+            { enableHighAccuracy: true, maximumAge: 10000 }
+        );
+    }
+
+    // Background interval to sync state machine and upload breadcrumbs
     state.stateMachineTickerInterval = setInterval(async () => {
         if (!state.activeJourney) return;
 
@@ -350,36 +514,33 @@ function startBackgroundStateTicker() {
             // 1. Tick state machine on backend
             await fetch('/api/journey/tick-state-machine', { method: 'POST' });
 
-            // 2. Stream simulated movement GPS coordinate (Delhi corridor)
-            state.currentLatitude += 0.0003;
-            state.currentLongitude += 0.0003;
-
+            // 2. Stream device movement coordinates
             const locRes = await fetch('/api/journey/location', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     journey_id: state.activeJourney.journey_id,
                     coordinate: { latitude: state.currentLatitude, longitude: state.currentLongitude },
-                    speed_kmh: 28.0,
-                    battery_level_percent: 88
+                    speed_kmh: 24.0,
+                    battery_level_percent: 92
                 })
             });
 
             if (locRes.ok) {
                 const j = await locRes.json();
                 state.activeJourney = j;
-                elements.telemetryCoordsCount.textContent = `${j.breadcrumbs_count} Recorded`;
+                elements.telemetryCoordsCount.textContent = `${j.breadcrumbs_count} Logged`;
                 elements.telemetryLatLon.textContent = `${state.currentLatitude.toFixed(4)}° N, ${state.currentLongitude.toFixed(4)}° E`;
                 elements.telemetryDistKm.textContent = j.distance_to_destination_km ? `${j.distance_to_destination_km} km` : 'In transit';
-                updateRadarTelemetry(state.currentLatitude, state.currentLongitude);
+                updateLiveSafetyStatus(state.currentLatitude, state.currentLongitude);
             }
         } catch (e) {
-            console.error('State ticker error:', e);
+            console.error('State sync error:', e);
         }
     }, 8000);
 }
 
-// --- Instant SOS Trigger (ERSS 112 & WhatsApp Payload) ---
+// --- Instant SOS Trigger (ERSS 112 & WhatsApp Broadcast) ---
 
 async function triggerInstantSOS(triggerType) {
     updateStatusBadge('danger', '112 SOS ACTIVE');
@@ -387,10 +548,10 @@ async function triggerInstantSOS(triggerType) {
 
     const payload = {
         journey_id: state.activeJourney ? state.activeJourney.journey_id : undefined,
-        user_id: "student_commuter_india",
+        user_id: "commuter_live_guard",
         trigger_type: triggerType,
         current_coords: { latitude: state.currentLatitude, longitude: state.currentLongitude },
-        distress_note: "Immediate Indian police & women helpline intervention requested."
+        distress_note: "Immediate emergency assistance requested. Live GPS active."
     };
 
     try {
@@ -403,7 +564,7 @@ async function triggerInstantSOS(triggerType) {
         if (res.ok) {
             const alertData = await res.json();
             showSOSModal(alertData);
-            appendChatMessage('guardian', `🚨 112 SOS ACTIVE: Emergency beacon & WhatsApp alert dispatched to ${alertData.recipients_notified.length} contacts.`);
+            appendChatMessage('guardian', `🚨 112 SOS ACTIVE: Emergency distress beacon & WhatsApp alert dispatched to ${alertData.recipients_notified.length} contacts.`);
         }
     } catch (err) {
         console.error('SOS dispatch error:', err);
@@ -411,33 +572,35 @@ async function triggerInstantSOS(triggerType) {
 }
 
 function showSOSModal(alertData) {
-    const lat = alertData.last_known_location?.latitude.toFixed(4) || '28.6304';
-    const lon = alertData.last_known_location?.longitude.toFixed(4) || '77.2177';
+    const lat = alertData.last_known_location?.latitude.toFixed(5) || state.currentLatitude.toFixed(5);
+    const lon = alertData.last_known_location?.longitude.toFixed(5) || state.currentLongitude.toFixed(5);
     const mapsUrl = `https://maps.google.com/?q=${lat},${lon}`;
-    const waText = encodeURIComponent(alertData.whatsapp_sos_payload || `EMERGENCY ALERT: Location: ${mapsUrl}`);
+    const waText = encodeURIComponent(alertData.whatsapp_sos_payload || `🚨 EMERGENCY SOS ALERT: Need immediate assistance! My location: ${mapsUrl}`);
 
     elements.sosModalBody.innerHTML = `
-        <div style="background: rgba(225,29,72,0.18); border: 2px solid #E11D48; padding: 1rem; margin-bottom: 1rem; font-family: var(--font-mono);">
-            <p style="font-weight: 800; color: #FFA4B0; font-size: 0.9rem; margin-bottom: 0.5rem;">🚨 112 EMERGENCY DISPATCH ACTIVE</p>
-            <p><strong>ALERT ID:</strong> ${alertData.alert_id}</p>
-            <p><strong>TRIGGER TYPE:</strong> ${alertData.trigger_type}</p>
-            <p><strong>GPS COORDINATES:</strong> <a href="${mapsUrl}" target="_blank" rel="noopener" style="color: #38BDF8; text-decoration: underline;">${lat}°N, ${lon}°E (View on Google Maps)</a></p>
-            <p><strong>RECIPIENTS NOTIFIED:</strong> ${alertData.recipients_notified.join(', ')}</p>
+        <div class="sos-alert-banner">
+            <p class="sos-banner-header">🚨 112 EMERGENCY ESCALATION INITIATED</p>
+            <div class="sos-meta-grid">
+                <div><strong>Alert ID:</strong> ${escapeHTML(alertData.alert_id)}</div>
+                <div><strong>Trigger:</strong> ${escapeHTML(alertData.trigger_type)}</div>
+                <div><strong>Live GPS:</strong> <a href="${mapsUrl}" target="_blank" rel="noopener" class="text-link">${lat}° N, ${lon}° E (Google Maps)</a></div>
+                <div><strong>Recipients:</strong> ${escapeHTML(alertData.recipients_notified.join(', '))}</div>
+            </div>
         </div>
 
-        <div style="display: flex; gap: 0.6rem; margin-bottom: 1rem; flex-wrap: wrap;">
-            <a href="tel:112" class="btn btn-panic" style="flex: 1 1 140px; text-decoration: none;">📞 CALL 112 ERSS</a>
-            <a href="tel:1091" class="btn btn-panic" style="flex: 1 1 140px; text-decoration: none;">🛡️ CALL 1091 (WOMEN)</a>
-            <a href="https://api.whatsapp.com/send?text=${waText}" target="_blank" rel="noopener" class="btn btn-safe" style="flex: 1 1 180px; text-decoration: none;">📱 SHARE ON WHATSAPP</a>
+        <div class="sos-quick-actions">
+            <a href="tel:112" class="btn btn-panic btn-full">📞 CALL 112 ERSS POLICE</a>
+            <a href="tel:1091" class="btn btn-secondary btn-full">🛡️ CALL 1091 WOMEN HELPLINE</a>
+            <a href="https://api.whatsapp.com/send?text=${waText}" target="_blank" rel="noopener" class="btn btn-safe btn-full">📱 BROADCAST ON WHATSAPP</a>
         </div>
 
         ${alertData.whatsapp_sos_payload ? `
-        <div style="background: #131620; border: 1px solid #262C3D; padding: 0.85rem; margin-bottom: 1rem;">
-            <strong style="color: #10B981;">📱 Formatted WhatsApp Distress Broadcast:</strong>
-            <pre style="white-space: pre-wrap; font-size: 0.75rem; color: #C7C6CB; margin-top: 0.4rem; line-height: 1.45;">${escapeHTML(alertData.whatsapp_sos_payload)}</pre>
+        <div class="sos-payload-box">
+            <strong>📱 Formatted WhatsApp Distress Broadcast:</strong>
+            <pre class="sos-payload-text">${escapeHTML(alertData.whatsapp_sos_payload)}</pre>
         </div>` : ''}
         
-        <p style="font-size: 0.75rem; color: #C7C6CB; line-height: 1.45;">${escapeHTML(alertData.instructions_for_responder)}</p>
+        <p class="sos-instruction">${escapeHTML(alertData.instructions_for_responder)}</p>
     `;
     elements.sosModal.classList.remove('hidden');
 }
@@ -496,7 +659,7 @@ function initChatHandler() {
             }
         } catch (err) {
             removeTypingIndicator(typingEl);
-            appendChatMessage('guardian', 'Aegis Guardian India active. Surakshit rahiye aur bataye agar koi pareshani ho.');
+            appendChatMessage('guardian', 'Aegis Guardian active. Surakshit rahiye aur bataye agar koi pareshani ho.');
         }
     });
 }
@@ -505,7 +668,7 @@ function showTypingIndicator() {
     const typingDiv = document.createElement('div');
     typingDiv.className = 'chat-typing-indicator';
     typingDiv.id = 'chat-typing-indicator';
-    typingDiv.textContent = '⚡ Aegis Guardian India is analyzing...';
+    typingDiv.textContent = '⚡ Aegis Guardian is analyzing...';
     elements.chatWindow.appendChild(typingDiv);
     elements.chatWindow.scrollTop = elements.chatWindow.scrollHeight;
     return typingDiv;
@@ -537,8 +700,8 @@ async function evaluateRouteRisk() {
 
     elements.riskModalBody.innerHTML = `
         <div style="text-align: center; padding: 1.5rem 0;">
-            <p style="color: #38BDF8; font-weight: 700;">⚡ Evaluating Indian transit corridor with Google Gemini AI...</p>
-            <p style="color: #797980; font-size: 0.75rem; margin-top: 0.35rem;">Analyzing lighting conditions, CISF metro corridors, and police safe havens.</p>
+            <p style="color: #38BDF8; font-weight: 700;">⚡ Evaluating route safety with Google Gemini AI...</p>
+            <p style="color: #94A3B8; font-size: 0.8rem; margin-top: 0.35rem;">Analyzing lighting conditions, safe havens, and transit corridors.</p>
         </div>
     `;
     elements.riskModal.classList.remove('hidden');
@@ -552,7 +715,7 @@ async function evaluateRouteRisk() {
                 destination_name: dest,
                 transport_mode: mode,
                 current_time_str: new Date().toLocaleTimeString(),
-                neighborhood_context: "Commuter safety risk evaluation in Delhi NCR corridor"
+                neighborhood_context: "Commuter safety risk evaluation with live GPS coordinates"
             })
         });
 
@@ -560,40 +723,40 @@ async function evaluateRouteRisk() {
         const data = await res.json();
         state.lastAssessedRecommendedInterval = data.recommended_check_in_frequency_minutes || 15;
 
-        // Update Radar Threat Level
-        updateRadarTelemetry(state.currentLatitude, state.currentLongitude, `${data.risk_level} (${data.risk_score_percent}%)`);
+        // Update Threat Level
+        updateLiveSafetyStatus(state.currentLatitude, state.currentLongitude, `${data.risk_level} (${data.risk_score_percent}%)`);
 
         const scoreColor = data.risk_score_percent >= 70 ? '#E11D48' : data.risk_score_percent >= 40 ? '#F59E0B' : '#10B981';
 
         elements.riskModalBody.innerHTML = `
-            <div style="margin-bottom: 1rem; background: #131620; padding: 1rem; border: 1px solid #262C3D;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <div class="risk-summary-card">
+                <div class="risk-level-header">
                     <strong>CALCULATED RISK LEVEL:</strong>
-                    <span style="background: ${scoreColor}; color: #090A0F; padding: 0.25rem 0.6rem; font-weight: 800; font-size: 0.75rem;">${data.risk_level} (${data.risk_score_percent}%)</span>
+                    <span class="risk-badge" style="background: ${scoreColor}; color: #090D16;">${data.risk_level} (${data.risk_score_percent}%)</span>
                 </div>
-                <div style="height: 6px; background: #1E2021; overflow: hidden; margin-top: 0.4rem;">
+                <div class="risk-progress-track">
                     <div style="width: ${data.risk_score_percent}%; height: 100%; background: ${scoreColor};"></div>
                 </div>
-                <p style="font-size: 0.72rem; color: #C7C6CB; margin-top: 0.5rem;">
-                    <strong>Recommended Ping Interval:</strong> Every ${data.recommended_check_in_frequency_minutes} minutes
+                <p class="risk-rec-interval">
+                    <strong>Recommended Safety Check-In:</strong> Every ${data.recommended_check_in_frequency_minutes} minutes
                 </p>
             </div>
 
-            <div style="margin-bottom: 1rem;">
+            <div class="risk-section">
                 <strong style="color: #FFA4B0;">⚠️ Key Vulnerabilities Identified:</strong>
-                <ul style="margin-left: 1.25rem; margin-top: 0.35rem; font-size: 0.78rem;">
+                <ul class="risk-list">
                     ${data.key_vulnerabilities.map(v => `<li>${escapeHTML(v)}</li>`).join('')}
                 </ul>
             </div>
 
-            <div style="margin-bottom: 1rem;">
+            <div class="risk-section">
                 <strong style="color: #10B981;">🛡️ Aegis Guardian Safety Recommendations:</strong>
-                <ul style="margin-left: 1.25rem; margin-top: 0.35rem; font-size: 0.78rem;">
+                <ul class="risk-list">
                     ${data.safe_recommendations.map(r => `<li>${escapeHTML(r)}</li>`).join('')}
                 </ul>
             </div>
 
-            <p style="color: #C7C6CD; border-left: 3px solid #38BDF8; padding-left: 0.65rem; font-style: italic;">
+            <p class="risk-guardian-quote">
                 "${escapeHTML(data.persona_guardian_message)}"
             </p>
         `;
@@ -634,20 +797,22 @@ function initCabVerifier() {
             const data = await res.json();
 
             const isVerified = data.verification_status === 'VERIFIED';
-            const statusColor = isVerified ? '#10B981' : '#F59E0B';
+            const statusClass = isVerified ? 'badge-verified' : 'badge-caution';
 
             elements.cabResultBox.classList.remove('hidden');
             elements.cabResultBox.innerHTML = `
-                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #262C3D; padding-bottom: 0.4rem; margin-bottom: 0.5rem;">
+                <div class="cab-result-header">
                     <strong>VERIFICATION RESULT:</strong>
-                    <span style="background: ${statusColor}; color: #090A0F; padding: 0.2rem 0.5rem; font-weight: 800; font-size: 0.72rem;">${data.verification_status}</span>
+                    <span class="badge ${statusClass}">${data.verification_status}</span>
                 </div>
-                <div><span class="cab-token-badge">TOKEN: ${data.tamper_proof_token}</span></div>
-                <p style="margin-top: 0.4rem; font-weight: 700; color: #C7C6CD;">Mandatory Safety Checklist:</p>
-                <ul style="margin-left: 1.25rem; font-size: 0.75rem; margin-top: 0.25rem;">
+                <div class="cab-token-row">
+                    <span class="cab-token-badge">TOKEN: ${data.tamper_proof_token}</span>
+                </div>
+                <p class="cab-checklist-title">Mandatory Safety Checklist:</p>
+                <ul class="cab-checklist">
                     ${data.safety_checklist.map(c => `<li>${escapeHTML(c)}</li>`).join('')}
                 </ul>
-                <p style="margin-top: 0.5rem; color: #94A3B8; font-style: italic;">${escapeHTML(data.guardian_advice)}</p>
+                <p class="cab-advice-quote">${escapeHTML(data.guardian_advice)}</p>
             `;
             announceAssertive(`Vehicle verification completed. Status: ${data.verification_status}. Token: ${data.tamper_proof_token}`);
         } catch (err) {
@@ -656,37 +821,126 @@ function initCabVerifier() {
     });
 }
 
-// --- Community Hazards & Safe Havens ---
+// --- Practical Nearby Safe Havens with Real Directions, Info & Calling ---
 
 async function loadHazards() {
     try {
-        const res = await fetch('/api/hazards');
-        if (!res.ok) return;
-        const hazards = await res.json();
+        const res = await fetch('/api/hazards/nearby', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                latitude: state.currentLatitude,
+                longitude: state.currentLongitude,
+                radius_km: 5.0
+            })
+        });
 
-        const safeCount = hazards.filter(h => h.hazard_type === 'SAFE_HAVEN').length;
-        if (elements.hudHavensCount) {
-            elements.hudHavensCount.textContent = `${safeCount} IN RADAR RANGE`;
+        if (!res.ok) {
+            // Fallback to GET all hazards if nearby endpoint returns error
+            const fallbackRes = await fetch('/api/hazards');
+            if (fallbackRes.ok) {
+                const list = await fallbackRes.json();
+                renderHazardsList(list);
+            }
+            return;
         }
 
-        elements.hazardList.innerHTML = hazards.map(h => {
-            const isSafe = h.hazard_type === 'SAFE_HAVEN';
-            const dist = calculateHaversineKm(state.currentLatitude, state.currentLongitude, h.latitude, h.longitude);
-            return `
-                <li class="hazard-item ${isSafe ? 'hazard-safe' : 'hazard-warning'}">
-                    <div>
-                        <strong>${escapeHTML(h.description)}</strong>
-                        <br><small style="color: #797980;">${dist.toFixed(1)} KM AWAY • Lat: ${h.latitude.toFixed(4)}°N, Lon: ${h.longitude.toFixed(4)}°E</small>
-                    </div>
-                    <span class="hazard-tag">
-                        ${h.hazard_type.replace('_', ' ')}
-                    </span>
-                </li>
-            `;
-        }).join('');
+        const hazards = await res.json();
+        renderHazardsList(hazards);
     } catch (e) {
-        console.error('Error loading hazards:', e);
+        console.error('Error loading nearby safe havens:', e);
     }
+}
+
+function renderHazardsList(hazards) {
+    const safeCount = hazards.filter(h => h.hazard_type === 'SAFE_HAVEN').length;
+    if (elements.hudHavensCount) {
+        elements.hudHavensCount.textContent = `${safeCount} WITHIN REACH`;
+    }
+
+    if (!elements.hazardList) return;
+
+    if (!hazards || hazards.length === 0) {
+        elements.hazardList.innerHTML = `<li class="hazard-item"><p>No emergency locations found in immediate radius.</p></li>`;
+        return;
+    }
+
+    elements.hazardList.innerHTML = hazards.map(h => {
+        const isSafe = h.hazard_type === 'SAFE_HAVEN';
+        
+        // Format distance
+        let distStr = '';
+        if (h.distance_km !== null && h.distance_km !== undefined) {
+            if (h.distance_km < 1.0) {
+                distStr = `${Math.round(h.distance_km * 1000)} m away`;
+            } else {
+                distStr = `${h.distance_km.toFixed(1)} km away`;
+            }
+        } else {
+            const rawDist = calculateHaversineKm(state.currentLatitude, state.currentLongitude, h.latitude, h.longitude);
+            distStr = rawDist < 1.0 ? `${Math.round(rawDist * 1000)} m away` : `${rawDist.toFixed(1)} km away`;
+        }
+
+        // Category Tag & Color
+        let catTag = 'SAFE HAVEN';
+        let catClass = 'tag-safe';
+        const cat = h.category || '';
+        if (cat.includes('CAMPUS') || cat.includes('SECURITY')) {
+            catTag = 'CAMPUS SECURITY';
+            catClass = 'tag-metro';
+        } else if (cat.includes('POLICE')) {
+            catTag = 'POLICE 112';
+            catClass = 'tag-police';
+        } else if (cat.includes('HOSPITAL')) {
+            catTag = 'TRAUMA ER 102';
+            catClass = 'tag-hospital';
+        } else if (cat.includes('PHARMACY')) {
+            catTag = '24/7 PHARMACY';
+            catClass = 'tag-pharmacy';
+        } else if (cat.includes('METRO')) {
+            catTag = 'METRO CISF';
+            catClass = 'tag-metro';
+        } else if (cat.includes('FUEL')) {
+            catTag = 'FUEL SAFE STOP';
+            catClass = 'tag-fuel';
+        } else if (!isSafe) {
+            catTag = 'CAUTION ZONE';
+            catClass = 'tag-hazard';
+        }
+
+        const directionsUrl = `https://www.google.com/maps/dir/?api=1&origin=${state.currentLatitude},${state.currentLongitude}&destination=${h.latitude},${h.longitude}`;
+        const searchInfoUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.description + ' ' + (h.category || ''))}`;
+        const phone = h.phone || '112';
+        const hours = h.operating_hours || 'Open 24/7';
+        const address = h.address || `Lat: ${h.latitude.toFixed(4)}°N, Lon: ${h.longitude.toFixed(4)}°E`;
+
+        return `
+            <li class="hazard-item ${isSafe ? 'hazard-safe' : 'hazard-warning'}">
+                <div class="hazard-info">
+                    <div class="hazard-top-line">
+                        <strong class="hazard-name">${escapeHTML(h.description)}</strong>
+                        <span class="hazard-tag ${catClass}">${catTag}</span>
+                    </div>
+                    <p class="hazard-address">${escapeHTML(address)}</p>
+                    <div class="hazard-meta">
+                        <span class="hazard-dist">📍 ${distStr}</span>
+                        <span class="hazard-hours">⏰ ${escapeHTML(hours)}</span>
+                    </div>
+                </div>
+                <div class="hazard-actions">
+                    <a href="${directionsUrl}" target="_blank" rel="noopener" class="btn btn-sm btn-primary" aria-label="Turn-by-turn routing to ${escapeHTML(h.description)}">
+                        📍 Directions
+                    </a>
+                    <a href="${searchInfoUrl}" target="_blank" rel="noopener" class="btn btn-sm btn-secondary" aria-label="Search operational details for ${escapeHTML(h.description)}">
+                        🔍 View Info
+                    </a>
+                    <a href="tel:${escapeHTML(phone)}" class="btn btn-sm ${cat.includes('POLICE') ? 'btn-panic' : 'btn-safe'}" aria-label="Call emergency desk ${escapeHTML(phone)}">
+                        📞 Call Desk (${escapeHTML(phone)})
+                    </a>
+                </div>
+            </li>
+        `;
+    }).join('');
 }
 
 function calculateHaversineKm(lat1, lon1, lat2, lon2) {
@@ -701,7 +955,10 @@ function calculateHaversineKm(lat1, lon1, lat2, lon2) {
 }
 
 if (elements.btnRefreshHazards) {
-    elements.btnRefreshHazards.addEventListener('click', loadHazards);
+    elements.btnRefreshHazards.addEventListener('click', () => {
+        loadHazards();
+        announceAssertive('Nearby safe havens list refreshed.');
+    });
 }
 
 // --- Modal Handlers & Helpers ---

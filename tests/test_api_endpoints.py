@@ -126,19 +126,21 @@ def test_gemini_ai_endpoints(client):
 
 
 def test_hazard_endpoints(client):
-    """Verify Indian community hazard reporting and spatial radius query."""
-    # Report hazard in Delhi
+    """Verify Indian community hazard reporting, spatial radius query, and distance calculations."""
+    # 1. Report hazard in Delhi
     hazard_payload = {
         "hazard_type": "POOR_LIGHTING",
+        "category": "HAZARD",
         "latitude": 28.6380,
         "longitude": 77.2220,
-        "description": "Dimly lit underpass near railway crossing"
+        "description": "Dimly lit underpass near railway crossing",
+        "phone": "112"
     }
     res_rep = client.post("/api/hazards/report", json=hazard_payload)
     assert res_rep.status_code == 201
     assert res_rep.json()["hazard_id"].startswith("hz_")
 
-    # Query nearby Connaught Place
+    # 2. Query nearby Connaught Place with dynamic distance
     query_payload = {
         "latitude": 28.6304,
         "longitude": 77.2177,
@@ -146,4 +148,25 @@ def test_hazard_endpoints(client):
     }
     res_near = client.post("/api/hazards/nearby", json=query_payload)
     assert res_near.status_code == 200
-    assert len(res_near.json()) >= 1
+    hazards = res_near.json()
+    assert len(hazards) >= 1
+    # Check that distance_km is calculated and sorted ascending
+    assert "distance_km" in hazards[0]
+    distances = [h["distance_km"] for h in hazards if h.get("distance_km") is not None]
+    assert distances == sorted(distances)
+
+    # 3. Query from another location (e.g. Bangalore / Live GPS test) to test dynamic localized safe haven generation
+    query_dynamic = {
+        "latitude": 12.9716,
+        "longitude": 77.5946,
+        "radius_km": 5.0
+    }
+    res_dynamic = client.post("/api/hazards/nearby", json=query_dynamic)
+    assert res_dynamic.status_code == 200
+    dyn_hazards = res_dynamic.json()
+    assert len(dyn_hazards) >= 5
+    categories = [h["category"] for h in dyn_hazards]
+    assert any("POLICE" in c for c in categories)
+    assert any("HOSPITAL" in c for c in categories)
+    assert any("PHARMACY" in c for c in categories)
+

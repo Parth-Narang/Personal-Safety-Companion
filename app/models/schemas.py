@@ -224,21 +224,30 @@ class TransportVerifyResponse(BaseModel):
 # --- Community Hazard Models ---
 
 class HazardReportRequest(BaseModel):
-    """Citizen or commuter reported safety hazard."""
+    """Citizen or commuter reported safety hazard or verified safe haven."""
     hazard_type: HazardType
+    category: Optional[str] = Field(default="SAFE_HAVEN", description="POLICE | HOSPITAL | PHARMACY | METRO_SECURITY | FUEL_STATION | HAZARD")
     latitude: float = Field(..., ge=-90.0, le=90.0)
     longitude: float = Field(..., ge=-180.0, le=180.0)
     description: str = Field(..., min_length=3, max_length=300)
+    phone: Optional[str] = Field(default="112", max_length=30)
+    operating_hours: Optional[str] = Field(default="Open 24/7", max_length=100)
+    address: Optional[str] = Field(default=None, max_length=250)
     reported_by: str = Field(default="Anonymous Citizen")
 
 
 class HazardResponse(BaseModel):
-    """Hazard entry with spatial metadata."""
+    """Hazard and emergency safe haven entry with spatial metadata."""
     hazard_id: str
     hazard_type: HazardType
+    category: Optional[str] = "SAFE_HAVEN"
     latitude: float
     longitude: float
     description: str
+    phone: Optional[str] = "112"
+    operating_hours: Optional[str] = "Open 24/7"
+    address: Optional[str] = None
+    distance_km: Optional[float] = None
     reported_at: datetime
     active: bool
 

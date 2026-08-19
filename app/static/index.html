@@ -3,93 +3,113 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AegisNet AI — Indian Tactical Safety Command & SOS Escalation</title>
-    <meta name="description" content="Vector Control Tactical Safety Companion & Automated Distress Escalation System tailored for Indian students, women, solo commuters, and families.">
+    <title>AegisNet AI — Personal Safety Companion & Emergency SOS</title>
+    <meta name="description" content="Intelligent Personal Safety Companion, Real-Time GPS Tracking, Nearby Safe Havens, and Automated 112 ERSS Escalation for commuters, students, and families in India.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/styles.css">
 </head>
 <body>
     <!-- Skip link for keyboard & screen reader accessibility -->
-    <a href="#main-content" class="skip-link">Skip to main mission console</a>
+    <a href="#main-content" class="skip-link">Skip to main safety console</a>
 
-    <!-- Top Tactical Navigation & Status Bar -->
+    <!-- Top Navigation & Emergency Status Bar -->
     <header class="app-header" role="banner">
         <div class="header-container">
             <div class="brand-block">
-                <span class="shield-icon" aria-hidden="true">🛡️</span>
+                <div class="brand-logo-badge" aria-hidden="true">
+                    <span class="shield-icon">🛡️</span>
+                </div>
                 <div>
                     <h1 class="brand-title">AegisNet <span class="brand-ai">AI</span> <span class="badge-country">INDIA 🇮🇳</span></h1>
-                    <p class="brand-subtitle">Tactical Safety Escort • ERSS 112 Active • Vector Control v2.5</p>
+                    <p class="brand-subtitle">Personal Safety Companion • 112 ERSS Connected • Live GPS Guardian</p>
                 </div>
             </div>
 
-            <nav class="nav-links" aria-label="Command Navigation">
-                <a href="#journey-tracker-heading" class="nav-link active" aria-current="page">Mission</a>
-                <a href="#ai-guardian-heading" class="nav-link">Intel (AI)</a>
-                <a href="#cab-verifier-heading" class="nav-link">Profiler</a>
-                <a href="#hazards-heading" class="nav-link">Radar</a>
+            <!-- Navigation Links -->
+            <nav class="nav-links" aria-label="Quick Navigation">
+                <a href="#journey-tracker-heading" class="nav-link active" aria-current="page">Journey Guard</a>
+                <a href="#hazards-heading" class="nav-link">Safe Havens</a>
+                <a href="#ai-guardian-heading" class="nav-link">AI Companion</a>
+                <a href="#cab-verifier-heading" class="nav-link">Vehicle Check</a>
             </nav>
             
-            <!-- Global Emergency Panic Trigger & Status Pill -->
+            <!-- Global Emergency SOS & Live GPS Status Pill -->
             <div class="header-actions">
+                <div class="status-badge status-safe" id="global-gps-badge" role="status" aria-live="polite">
+                    <span class="status-dot"></span>
+                    <span id="gps-status-text">📍 GPS ACTIVE</span>
+                </div>
                 <div class="status-badge status-idle" id="global-status-badge" role="status" aria-live="polite">
                     <span class="status-dot"></span>
                     <span id="global-status-text">SYSTEM STANDBY</span>
                 </div>
                 <button type="button" class="btn btn-panic" id="btn-instant-sos" aria-label="Trigger Instant Emergency SOS Alert to 112 ERSS (or press Ctrl+Alt+S)">
-                    <span aria-hidden="true">⚠️</span> TRIGGER INSTANT SOS
+                    <span aria-hidden="true">🚨</span> EMERGENCY SOS
                 </button>
             </div>
         </div>
 
-        <!-- Indian Emergency Helpline Quick Badges Bar -->
-        <div class="helplines-strip" role="region" aria-label="Indian Emergency Quick Dials">
-            <span class="helpline-label">NATIONAL HELPLINES:</span>
-            <a href="tel:112" class="helpline-badge helpline-112" title="All-in-One National Emergency">📞 112 (ERSS Emergency)</a>
+        <!-- Indian Emergency Helplines Quick-Dial Bar -->
+        <div class="helplines-strip" role="region" aria-label="National Emergency Quick Dials">
+            <span class="helpline-label">EMERGENCY HELPLINES:</span>
+            <a href="tel:112" class="helpline-badge helpline-112" title="All-in-One National Emergency Response">📞 112 (National ERSS)</a>
             <a href="tel:1091" class="helpline-badge" title="National Women Safety Helpline">🛡️ 1091 (Women Helpline)</a>
             <a href="tel:1090" class="helpline-badge" title="Women Power Line">⚡ 1090 (Women Power Line)</a>
             <a href="tel:155370" class="helpline-badge" title="CISF Metro Security Helpline">🚇 155370 (Metro Security)</a>
+            <a href="tel:102" class="helpline-badge" title="National Ambulance & Medical Emergency">🚑 102 (Ambulance ER)</a>
         </div>
     </header>
 
-    <!-- Live Assertive Region for Urgent Screen Reader Emergency Announcements -->
+    <!-- Live Assertive Region for Screen Reader Emergency Announcements -->
     <div id="aria-emergency-announcer" class="sr-only" role="alert" aria-live="assertive"></div>
 
-    <!-- Main Content Grid -->
+    <!-- Main Content Layout -->
     <main id="main-content" class="main-layout" role="main">
         
-        <!-- Left Column: Mission Setup, Active HUD & Satellite Feed -->
+        <!-- Left Column: Primary Journey Guardian & Check-In Protocol -->
         <div class="left-column">
             
-            <!-- Journey Setup Protocol Module -->
+            <!-- Journey Setup Protocol Card -->
             <section class="card journey-card" aria-labelledby="journey-tracker-heading">
                 <div class="card-header-row">
-                    <h2 id="journey-tracker-heading" class="card-title">
-                        <span aria-hidden="true">📍</span> Journey Dispatch &amp; Check-In Protocol
-                    </h2>
-                    <span class="status-badge status-safe">112 ERSS SYNCED</span>
+                    <div>
+                        <h2 id="journey-tracker-heading" class="card-title">
+                            <span aria-hidden="true">📍</span> Journey Guardian &amp; Check-In Protocol
+                        </h2>
+                        <p class="card-subtitle">Real-time route monitoring with automatic distress escalation if you miss a safety check-in.</p>
+                    </div>
+                    <span class="status-badge status-safe">112 ERSS LINKED</span>
                 </div>
 
                 <form id="journey-form" class="form-grid" aria-label="Start Monitored Journey Form">
+                    <!-- Origin with GPS Auto-Fill -->
                     <div class="form-group">
-                        <label for="input-origin">Origin Location (Indian Transit Corridor)</label>
-                        <input type="text" id="input-origin" name="origin" required placeholder="e.g. North Campus University Library" value="North Campus University Library">
+                        <div class="label-row">
+                            <label for="input-origin">Origin / Starting Location</label>
+                            <button type="button" class="btn-text-action" id="btn-use-current-location" aria-label="Use Current Device GPS Location">
+                                📍 Use Current Location
+                            </button>
+                        </div>
+                        <div class="input-with-action">
+                            <input type="text" id="input-origin" name="origin" required placeholder="Enter pickup point or click 'Use Current Location'" value="Current Location (Live GPS)">
+                        </div>
                     </div>
 
+                    <!-- Destination -->
                     <div class="form-group">
-                        <label for="input-destination">Destination Location (Metro / Campus / Residence)</label>
-                        <input type="text" id="input-destination" name="destination" required placeholder="e.g. Sector 14 Metro Station" value="Sector 14 Metro Station">
+                        <label for="input-destination">Destination (Metro, Office, Campus or Home)</label>
+                        <input type="text" id="input-destination" name="destination" required placeholder="e.g. Sector 14 Metro Station or Residence" value="Sector 14 Metro Station">
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="select-mode">Transit Mode</label>
+                            <label for="select-mode">Transport Mode</label>
                             <select id="select-mode" name="transport_mode">
                                 <option value="AUTO_RICKSHAW">Auto-Rickshaw (Three-Wheeler)</option>
                                 <option value="CAB_OLA_UBER" selected>Cab (Ola / Uber Rideshare)</option>
-                                <option value="METRO_TRANSIT">Delhi / Namma Metro</option>
+                                <option value="METRO_TRANSIT">Metro Transit (Delhi / Namma Metro)</option>
                                 <option value="BUS_DTC_STATE">State / City Bus (DTC / BMTC)</option>
                                 <option value="WALKING">Solo Walking</option>
                                 <option value="BIKE_RAPIDO">Bike Taxi (Rapido / Uber Moto)</option>
@@ -97,9 +117,9 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="input-checkin-interval">Ping Interval (Minutes)</label>
+                            <label for="input-checkin-interval">Safety Check-In Frequency</label>
                             <select id="input-checkin-interval" name="interval">
-                                <option value="5">Every 5 min (High Vigilance / Late Night)</option>
+                                <option value="5">Every 5 min (Late Night / High Vigilance)</option>
                                 <option value="10">Every 10 min (Balanced)</option>
                                 <option value="15" selected>Every 15 min (Standard Corridor)</option>
                                 <option value="30">Every 30 min (Daytime Transit)</option>
@@ -109,31 +129,34 @@
 
                     <div class="form-group">
                         <label for="input-safeword">
-                            Duress Stealth Safeword <span class="label-hint">(Encrypted • e.g. "chai peete hain", "green apples")</span>
+                            Stealth Duress Safeword <span class="label-hint">(Triggers silent emergency if typed in chat • e.g. "chai peete hain")</span>
                         </label>
                         <input type="text" id="input-safeword" name="safeword" placeholder="e.g. chai peete hain" value="chai peete hain">
                     </div>
 
                     <div class="form-actions">
-                        <button type="button" class="btn btn-secondary" id="btn-assess-risk" aria-label="Evaluate Route Risk with Gemini AI">
+                        <button type="button" class="btn btn-secondary" id="btn-assess-risk" aria-label="Analyze Route Safety with Gemini AI">
                             ✨ Analyze Route Risk
                         </button>
                         <button type="submit" class="btn btn-primary" id="btn-start-journey" aria-label="Start Active Safety Monitoring">
-                            🛡️ Initialize Protocol
+                            🛡️ Start Journey Guardian
                         </button>
                     </div>
                 </form>
 
-                <!-- Active Journey HUD (Hidden by default, displayed on start) -->
+                <!-- Active Journey Telemetry & Check-In HUD (Displayed on Start) -->
                 <div id="active-journey-panel" class="active-panel hidden" aria-live="polite">
                     <div class="panel-header">
-                        <h3 class="panel-title">Active Telemetry Feed</h3>
+                        <div>
+                            <h3 class="panel-title">Active Safety Escort In Progress</h3>
+                            <p class="panel-subtitle">Streaming live coordinates to 112 ERSS emergency buffer.</p>
+                        </div>
                         <span class="badge badge-active" id="active-journey-id-badge">ID: jrn_active</span>
                     </div>
 
                     <!-- Countdown Mission Clock -->
                     <div class="timer-container" id="timer-box">
-                        <div class="timer-label">NEXT MANDATORY CHECK-IN DUE IN</div>
+                        <div class="timer-label">NEXT SAFETY CHECK-IN DUE IN</div>
                         <div class="timer-countdown" id="timer-countdown" role="timer" aria-atomic="true">14:59</div>
                         <div class="timer-progress-bar">
                             <div class="timer-progress-fill" id="timer-progress-fill" style="width: 100%;"></div>
@@ -143,26 +166,26 @@
                     <!-- Grace Period Overdue Banner -->
                     <div class="grace-period-banner hidden" id="grace-period-banner" role="alert">
                         <p class="grace-title">⚠️ CHECK-IN OVERDUE! GRACE PERIOD ACTIVE</p>
-                        <p class="grace-desc">Confirm safety immediately or automated 112 SOS & WhatsApp beacon will dispatch in <span id="grace-countdown">30</span>s.</p>
+                        <p class="grace-desc">Please confirm your safety immediately. Automated 112 SOS &amp; WhatsApp beacon will trigger in <span id="grace-countdown">30</span> seconds.</p>
                     </div>
 
                     <div class="active-controls">
                         <button type="button" class="btn btn-safe" id="btn-check-in-now" aria-label="Confirm Safety Now">
-                            ✅ Confirm Safe Status
+                            ✅ I Am Safe (Reset Timer)
                         </button>
                         <button type="button" class="btn btn-complete" id="btn-complete-journey" aria-label="Confirm Safe Arrival and End Journey">
-                            🏁 Safe Arrival (End Mission)
+                            🏁 Arrived Safely (End Journey)
                         </button>
                     </div>
 
-                    <!-- Telemetry Metrics Bar -->
+                    <!-- Real-Time Telemetry Metrics -->
                     <div class="telemetry-grid">
                         <div class="telemetry-item">
-                            <span class="telemetry-label">Active Breadcrumbs</span>
-                            <span class="telemetry-value" id="telemetry-coords-count">1 Recorded</span>
+                            <span class="telemetry-label">GPS Breadcrumbs</span>
+                            <span class="telemetry-value" id="telemetry-coords-count">1 Logged</span>
                         </div>
                         <div class="telemetry-item">
-                            <span class="telemetry-label">Live GPS Coordinates</span>
+                            <span class="telemetry-label">Live Device GPS</span>
                             <span class="telemetry-value" id="telemetry-lat-lon">28.6304° N, 77.2177° E</span>
                         </div>
                         <div class="telemetry-item">
@@ -173,164 +196,136 @@
                 </div>
             </section>
 
-            <!-- Real-Time Indian Transit Corridor & SVG Tactical Radar HUD -->
-            <section class="card radar-card" aria-labelledby="radar-module-heading" aria-label="Tactical Transit Corridor Radar Display">
+            <!-- Live Safety & Route Information Panel (Replaces Tactical Radar) -->
+            <section class="card live-safety-card" aria-labelledby="live-safety-heading">
                 <div class="card-header-row">
-                    <h2 id="radar-module-heading" class="card-title">
-                        <span aria-hidden="true">📡</span> Tactical Radar &amp; Telemetry HUD
-                    </h2>
-                    <div class="radar-hud-status" id="radar-lock-status">
+                    <div>
+                        <h2 id="live-safety-heading" class="card-title">
+                            <span aria-hidden="true">🌐</span> Live Safety Status &amp; Rapid Assistance
+                        </h2>
+                        <p class="card-subtitle">Continuous position verification, active geofence monitoring, and one-tap emergency triggers.</p>
+                    </div>
+                    <div class="status-badge status-safe" id="radar-lock-status">
                         <span class="status-dot"></span>
-                        <span>112 ERSS LINKED • GPS LOCKED</span>
+                        <span>112 ERSS CONNECTED</span>
                     </div>
                 </div>
 
-                <div class="radar-container" role="region" aria-label="Live SVG Tactical Radar Display">
-                    <!-- Top HUD Status Overlay Bar -->
-                    <div class="radar-hud-bar top-hud">
-                        <span class="hud-metric">GEOFENCE: <strong id="hud-geofence-status">ARMED (100m)</strong></span>
-                        <span class="hud-metric">HAVENS: <strong id="hud-havens-count">3 IN RADAR RANGE</strong></span>
-                        <span class="hud-metric">THREAT: <strong id="hud-threat-level" class="text-safe">NOMINAL (LOW)</strong></span>
+                <div class="live-safety-grid">
+                    <!-- Status Item 1: GPS Lock & Accuracy -->
+                    <div class="safety-stat-box">
+                        <div class="stat-icon-wrap">📍</div>
+                        <div class="stat-content">
+                            <span class="stat-title">Device GPS Coordinate</span>
+                            <span class="stat-value" id="radar-hud-coords">28.6304° N, 77.2177° E</span>
+                            <span class="stat-hint" id="radar-hud-updated">Live Sensor Sync • High Accuracy</span>
+                        </div>
                     </div>
 
-                    <!-- Pure SVG Vector Radar Scope -->
-                    <svg class="tactical-radar-svg" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid meet" aria-label="Interactive Tactical Corridor Radar Map">
-                        <defs>
-                            <!-- Radial Background Grid Gradient -->
-                            <radialGradient id="radarBgGrad" cx="50%" cy="50%" r="50%">
-                                <stop offset="0%" stop-color="#0F131D" stop-opacity="1" />
-                                <stop offset="70%" stop-color="#090A0F" stop-opacity="1" />
-                                <stop offset="100%" stop-color="#050608" stop-opacity="1" />
-                            </radialGradient>
+                    <!-- Status Item 2: Route Geofence -->
+                    <div class="safety-stat-box">
+                        <div class="stat-icon-wrap">🛡️</div>
+                        <div class="stat-content">
+                            <span class="stat-title">Route Geofencing</span>
+                            <span class="stat-value" id="hud-geofence-status">ARMED (Auto-Escalate)</span>
+                            <span class="stat-hint">Deviation &amp; Unscheduled Stop Detection</span>
+                        </div>
+                    </div>
 
-                            <!-- Rotating Sweep Gradient Beam -->
-                            <linearGradient id="sweepGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.4" />
-                                <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.1" />
-                                <stop offset="100%" stop-color="#38BDF8" stop-opacity="0" />
-                            </linearGradient>
+                    <!-- Status Item 3: Nearby Safe Havens -->
+                    <div class="safety-stat-box">
+                        <div class="stat-icon-wrap">🏥</div>
+                        <div class="stat-content">
+                            <span class="stat-title">Nearby Safe Havens</span>
+                            <span class="stat-value" id="hud-havens-count">5 WITHIN REACH</span>
+                            <span class="stat-hint">Police, 24/7 ER, CISF Metro &amp; Fuel Hubs</span>
+                        </div>
+                    </div>
 
-                            <!-- Blip Glow Filter -->
-                            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-                                <feGaussianBlur stdDeviation="2" result="blur" />
-                                <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                            </filter>
-                        </defs>
+                    <!-- Status Item 4: Environmental Risk -->
+                    <div class="safety-stat-box">
+                        <div class="stat-icon-wrap">✨</div>
+                        <div class="stat-content">
+                            <span class="stat-title">Route Risk Score</span>
+                            <span class="stat-value text-safe" id="hud-threat-level">LOW (Normal Corridor)</span>
+                            <span class="stat-hint">Gemini AI Continuous Environmental Profiling</span>
+                        </div>
+                    </div>
+                </div>
 
-                        <!-- Radar Scope Background -->
-                        <rect x="0" y="0" width="400" height="240" fill="url(#radarBgGrad)" stroke="#262C3D" stroke-width="1" />
-
-                        <!-- Rectilinear Tactical Grid Lines -->
-                        <g class="radar-grid-lines" stroke="#1A2030" stroke-width="0.8" stroke-dasharray="3,3">
-                            <line x1="40" y1="0" x2="40" y2="240" />
-                            <line x1="80" y1="0" x2="80" y2="240" />
-                            <line x1="120" y1="0" x2="120" y2="240" />
-                            <line x1="160" y1="0" x2="160" y2="240" />
-                            <line x1="240" y1="0" x2="240" y2="240" />
-                            <line x1="280" y1="0" x2="280" y2="240" />
-                            <line x1="320" y1="0" x2="320" y2="240" />
-                            <line x1="360" y1="0" x2="360" y2="240" />
-                            <line x1="0" y1="40" x2="400" y2="40" />
-                            <line x1="0" y1="80" x2="400" y2="80" />
-                            <line x1="0" y1="160" x2="400" y2="160" />
-                            <line x1="0" y1="200" x2="400" y2="200" />
-                        </g>
-
-                        <!-- Concentric Radar Range Rings (Centered at 200, 120) -->
-                        <g class="radar-range-rings" stroke="#262C3D" stroke-width="1" fill="none">
-                            <!-- 1 km Ring (r = 35) -->
-                            <circle cx="200" cy="120" r="35" stroke-dasharray="2,2" />
-                            <text x="203" y="88" fill="#4B5563" font-size="7" font-family="'JetBrains Mono', monospace">1 KM</text>
-
-                            <!-- 2 km Ring (r = 70) -->
-                            <circle cx="200" cy="120" r="70" />
-                            <text x="203" y="53" fill="#4B5563" font-size="7" font-family="'JetBrains Mono', monospace">2 KM</text>
-
-                            <!-- 5 km Perimeter Ring (r = 105) -->
-                            <circle cx="200" cy="120" r="105" stroke-width="1.2" />
-                            <text x="203" y="18" fill="#4B5563" font-size="7" font-family="'JetBrains Mono', monospace">5 KM</text>
-                        </g>
-
-                        <!-- Tactical Crosshair Azimuth Axes -->
-                        <g class="radar-axes" stroke="#2A334A" stroke-width="1">
-                            <line x1="95" y1="120" x2="305" y2="120" />
-                            <line x1="200" y1="15" x2="200" y2="225" />
-                            
-                            <!-- Cardinal Degree Labels -->
-                            <text x="195" y="12" fill="#38BDF8" font-size="8" font-weight="700" font-family="'JetBrains Mono', monospace">000° N</text>
-                            <text x="310" y="123" fill="#94A3B8" font-size="8" font-family="'JetBrains Mono', monospace">090° E</text>
-                            <text x="193" y="235" fill="#94A3B8" font-size="8" font-family="'JetBrains Mono', monospace">180° S</text>
-                            <text x="55" y="123" fill="#94A3B8" font-size="8" font-family="'JetBrains Mono', monospace">270° W</text>
-                        </g>
-
-                        <!-- Rotating Radar Sweep Beam -->
-                        <g class="radar-sweep-beam">
-                            <path d="M 200 120 L 200 15 A 105 105 0 0 1 274 46 Z" fill="url(#sweepGrad)" />
-                            <line x1="200" y1="120" x2="200" y2="15" stroke="#38BDF8" stroke-width="1.5" />
-                        </g>
-
-                        <!-- Tactical Location Blips -->
-                        <!-- 1. Safe Haven: Connaught Place Police Post (112 Desk) -->
-                        <g class="radar-blip radar-blip-safe" transform="translate(240, 75)" filter="url(#glow)">
-                            <circle cx="0" cy="0" r="4.5" fill="#10B981" />
-                            <circle cx="0" cy="0" r="8" fill="none" stroke="#10B981" stroke-width="0.8" class="pulse-ring" />
-                            <text x="8" y="3" fill="#10B981" font-size="7.5" font-weight="700" font-family="'JetBrains Mono', monospace">112 POLICE HQ (0.2km)</text>
-                        </g>
-
-                        <!-- 2. Safe Haven: Rajiv Chowk Metro CISF Post -->
-                        <g class="radar-blip radar-blip-safe" transform="translate(155, 155)" filter="url(#glow)">
-                            <circle cx="0" cy="0" r="4.5" fill="#10B981" />
-                            <circle cx="0" cy="0" r="8" fill="none" stroke="#10B981" stroke-width="0.8" class="pulse-ring" />
-                            <text x="8" y="3" fill="#10B981" font-size="7.5" font-weight="700" font-family="'JetBrains Mono', monospace">CISF METRO POST (0.5km)</text>
-                        </g>
-
-                        <!-- 3. Safe Haven: 24/7 Apollo Pharmacy Hub -->
-                        <g class="radar-blip radar-blip-safe" transform="translate(265, 160)" filter="url(#glow)">
-                            <circle cx="0" cy="0" r="4" fill="#10B981" />
-                            <text x="8" y="3" fill="#10B981" font-size="7" font-weight="600" font-family="'JetBrains Mono', monospace">24/7 APOLLO (0.8km)</text>
-                        </g>
-
-                        <!-- 4. Monitored Community Hazard: Dimly Lit Underpass -->
-                        <g class="radar-blip radar-blip-warning" transform="translate(140, 70)" filter="url(#glow)">
-                            <circle cx="0" cy="0" r="4" fill="#F59E0B" />
-                            <text x="-95" y="3" fill="#F59E0B" font-size="7" font-weight="700" font-family="'JetBrains Mono', monospace">⚠️ DARK UNDERPASS</text>
-                        </g>
-
-                        <!-- 5. User Center Blip (GPS Locked) -->
-                        <g id="radar-user-blip" class="radar-blip-user" transform="translate(200, 120)" filter="url(#glow)">
-                            <circle cx="0" cy="0" r="5.5" fill="#38BDF8" />
-                            <circle cx="0" cy="0" r="11" fill="none" stroke="#38BDF8" stroke-width="1.2" class="user-pulse-ring" />
-                            <text x="9" y="-4" fill="#38BDF8" font-size="8" font-weight="800" font-family="'JetBrains Mono', monospace">YOU (GPS LOCKED)</text>
-                        </g>
-                    </svg>
-
-                    <!-- Bottom HUD Telemetry Coordinate Stream -->
-                    <div class="radar-hud-bar bottom-hud">
-                        <span class="hud-coords" id="radar-hud-coords">LAT: 28.6304° N | LON: 77.2177° E | ALT: 216m</span>
-                        <span class="hud-refresh-time" id="radar-hud-updated">SYS CLK: SYNCED</span>
+                <!-- Fast Assistance Bar -->
+                <div class="quick-assistance-bar">
+                    <span class="quick-assist-label">One-Tap Quick Assistance:</span>
+                    <div class="quick-assist-actions">
+                        <a href="tel:112" class="btn btn-sm btn-panic">📞 Call 112 Police</a>
+                        <a href="tel:1091" class="btn btn-sm btn-secondary">🛡️ Call 1091 Women Help</a>
+                        <button type="button" class="btn btn-sm btn-outline" id="btn-share-location-whatsapp">📱 Share Live GPS on WhatsApp</button>
                     </div>
                 </div>
             </section>
         </div>
 
-        <!-- Right Column: AI Intel Engine, Vehicle Profiler & Safe Haven Radar -->
+        <!-- Right Column: Safe Havens, AI Safety Companion & Vehicle Profiler -->
         <aside class="right-column">
             
-            <!-- Gemini AI Safety Companion Terminal -->
+            <!-- Practical Nearby Safe Havens Card -->
+            <section class="card hazard-card" aria-labelledby="hazards-heading">
+                <div class="card-header-row">
+                    <div>
+                        <h2 id="hazards-heading" class="card-title">
+                            <span aria-hidden="true">🏥</span> Nearby Emergency Safe Havens
+                        </h2>
+                        <p class="card-subtitle">Real 24/7 emergency shelters, police desks, trauma centers, and manned metro posts closest to your live location.</p>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline" id="btn-refresh-hazards" aria-label="Refresh Nearby Safe Havens">
+                        🔄 REFRESH
+                    </button>
+                </div>
+
+                <!-- Emergency Near Me Quick-Action Bar -->
+                <div class="emergency-quick-actions" role="group" aria-label="1-Tap Emergency Near Me Actions">
+                    <button type="button" class="quick-action-btn quick-police" id="btn-maps-police" aria-label="Find Police Station Near Me on Google Maps">
+                        🚨 Police Near Me
+                    </button>
+                    <button type="button" class="quick-action-btn quick-hospital" id="btn-maps-hospital" aria-label="Find Hospital Emergency Near Me on Google Maps">
+                        🏥 Hospital Near Me
+                    </button>
+                    <button type="button" class="quick-action-btn quick-pharmacy" id="btn-maps-pharmacy" aria-label="Find 24/7 Pharmacy Near Me on Google Maps">
+                        💊 24/7 Pharmacy Near Me
+                    </button>
+                    <button type="button" class="quick-action-btn quick-fuel" id="btn-maps-fuel" aria-label="Find Fuel Safe Stop Near Me on Google Maps">
+                        ⛽ Fuel Safe Stop
+                    </button>
+                </div>
+
+                <div class="hazard-list-container">
+                    <ul class="hazard-list" id="hazard-list" aria-label="List of Nearby Safe Havens and Emergency Hubs">
+                        <!-- Populated dynamically by app.js based on live device GPS -->
+                        <li class="hazard-item hazard-safe">
+                            <div class="hazard-info">
+                                <strong class="hazard-name">📍 Locating nearest 24/7 safe havens &amp; police desks...</strong>
+                                <p class="hazard-address">Acquiring live GPS satellite lock for nearby emergency shelters...</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Aegis Guardian AI Companion (Gemini NLP with Hinglish & Safeword Detection) -->
             <section class="card ai-card" aria-labelledby="ai-guardian-heading">
                 <div class="card-header-row">
-                    <h2 id="ai-guardian-heading" class="card-title">
-                        <span aria-hidden="true">🤖</span> Aegis Guardian India (Gemini NLP)
-                    </h2>
+                    <div>
+                        <h2 id="ai-guardian-heading" class="card-title">
+                            <span aria-hidden="true">🤖</span> Aegis Guardian AI Companion
+                        </h2>
+                        <p class="card-subtitle">Context-aware NLP companion powered by Google Gemini. Supports English, Hindi &amp; Hinglish with silent distress recognition.</p>
+                    </div>
                     <span class="status-badge status-safe">HINGLISH NLP ACTIVE</span>
                 </div>
-                <p class="card-desc">
-                    Context-aware NLP companion. Detects distress in English, Hindi &amp; Hinglish (e.g. <em>"bhaiya galat rasta le rahe hain"</em>, <em>"dar lag raha hai"</em>).
-                </p>
 
                 <div class="chat-window" id="chat-window" role="log" aria-live="polite">
                     <div class="chat-message chat-guardian">
-                        <strong>Aegis Guardian India:</strong> [ONLINE] Audio &amp; route telemetry active. Aap mujhse kisi bhi samay guidance le sakte hain ya pareshani bata sakte hain. 112 ERSS is linked.
+                        <strong>Aegis Guardian India:</strong> Namaste! I am your personal safety companion. Main aapki location aur route ko continuously monitor kar raha hoon. Aap mujhse kisi bhi samay guidance le sakte hain ya pareshani bata sakte hain. 112 ERSS is linked.
                     </div>
                 </div>
 
@@ -343,7 +338,6 @@
                 </div>
 
                 <form id="chat-form" class="chat-input-row" aria-label="Chat with Safety Guardian">
-                    <span class="chat-prompt-prefix">&gt;</span>
                     <input type="text" id="chat-input" placeholder="Type in English or Hinglish (e.g. bhaiya rasta galat le rahe hain)..." aria-label="Message to Aegis Guardian" required autocomplete="off">
                     <button type="submit" class="btn btn-primary" aria-label="Send message to Aegis Guardian">
                         SEND
@@ -351,64 +345,39 @@
                 </form>
             </section>
 
-            <!-- Vehicle & Auto-Rickshaw / Cab Profiler -->
+            <!-- Indian Vehicle & Driver Verification -->
             <section class="card cab-card" aria-labelledby="cab-verifier-heading">
                 <div class="card-header-row">
-                    <h2 id="cab-verifier-heading" class="card-title">
-                        <span aria-hidden="true">🚗</span> Indian Vehicle &amp; Driver Profiler
-                    </h2>
+                    <div>
+                        <h2 id="cab-verifier-heading" class="card-title">
+                            <span aria-hidden="true">🚗</span> Vehicle &amp; Driver Verification
+                        </h2>
+                        <p class="card-subtitle">Verify Indian RTO registration plates, generate a tamper-proof verification token, and review essential boarding checklists.</p>
+                    </div>
                     <span class="status-badge status-idle">STANDBY</span>
                 </div>
                 
                 <form id="cab-verify-form" class="cab-form-grid" aria-label="Cab Verification Form">
                     <div class="form-group">
-                        <input type="text" id="cab-plate" placeholder="NUMBER PLATE (e.g. DL 01 AB 1234 / HR 26 DQ 5555)" aria-label="License Plate">
+                        <label for="cab-plate">Vehicle Registration Number</label>
+                        <input type="text" id="cab-plate" placeholder="e.g. DL 01 AB 1234 / HR 26 DQ 5555" aria-label="License Plate">
                     </div>
                     <div class="form-row">
-                        <input type="text" id="cab-model" placeholder="MAKE / AUTO / CAB MODEL (e.g. CNG Auto / Dzire)" aria-label="Vehicle Model">
-                        <input type="text" id="cab-driver-name" placeholder="DRIVER NAME / BADGE ID" aria-label="Driver Name">
+                        <div class="form-group">
+                            <label for="cab-model">Vehicle Make / Model</label>
+                            <input type="text" id="cab-model" placeholder="e.g. CNG Auto / Swift Dzire" aria-label="Vehicle Model">
+                        </div>
+                        <div class="form-group">
+                            <label for="cab-driver-name">Driver Name / Badge</label>
+                            <input type="text" id="cab-driver-name" placeholder="e.g. Surender Kumar" aria-label="Driver Name">
+                        </div>
                     </div>
                     <button type="submit" class="btn btn-secondary" id="btn-verify-cab" aria-label="Verify Vehicle Safety">
-                        🔍 Cross-Reference Indian RTO Database
+                        🔍 Verify Vehicle &amp; Driver Safety
                     </button>
                 </form>
 
                 <div id="cab-result-box" class="cab-result-box hidden" aria-live="polite"></div>
-            </section>
-
-            <!-- Safe Haven Radar & Community Hazard Index -->
-            <section class="card hazard-card" aria-labelledby="hazards-heading">
-                <div class="card-header-row">
-                    <h2 id="hazards-heading" class="card-title">
-                        <span aria-hidden="true">🗺️</span> Indian Safe Haven Radar
-                    </h2>
-                    <button type="button" class="btn btn-sm btn-outline" id="btn-refresh-hazards" aria-label="Refresh Nearby Hazards">
-                        🔄 REFRESH
-                    </button>
-                </div>
-                <ul class="hazard-list" id="hazard-list" aria-label="List of Community Safe Havens and Hazards">
-                    <li class="hazard-item hazard-safe">
-                        <div>
-                            <strong>Connaught Place Police Station / Women Helpdesk (112 Active)</strong><br>
-                            <small>0.2 KM AWAY • 24/7 POLICE &amp; PCR POST</small>
-                        </div>
-                        <span class="hazard-tag">SAFE HAVEN</span>
-                    </li>
-                    <li class="hazard-item hazard-safe">
-                        <div>
-                            <strong>Rajiv Chowk Metro Station — 24/7 CISF Security Post</strong><br>
-                            <small>0.5 KM AWAY • CISF DESK &amp; CCTV SURVEILLANCE</small>
-                        </div>
-                        <span class="hazard-tag">SAFE HAVEN</span>
-                    </li>
-                    <li class="hazard-item hazard-safe">
-                        <div>
-                            <strong>24/7 Apollo Pharmacy &amp; Emergency Medical Hub</strong><br>
-                            <small>0.8 KM AWAY • WELL-LIT PHARMACY &amp; FIRST AID</small>
-                        </div>
-                        <span class="hazard-tag">SAFE HAVEN</span>
-                    </li>
-                </ul>
             </section>
         </aside>
     </main>
@@ -417,14 +386,14 @@
     <div id="risk-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="risk-modal-title">
         <div class="modal-content">
             <div class="modal-header">
-                <h2 id="risk-modal-title">✨ PRE-DEPARTURE RISK ANALYSIS (INDIA)</h2>
+                <h2 id="risk-modal-title">✨ PRE-DEPARTURE ROUTE SAFETY ANALYSIS</h2>
                 <button type="button" class="modal-close" id="btn-close-risk-modal" aria-label="Close modal">&times;</button>
             </div>
             <div class="modal-body" id="risk-modal-body">
                 <p>Analyzing route parameters against current environmental data...</p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-primary" id="btn-accept-risk-plan">ACKNOWLEDGE &amp; SET VIGILANCE</button>
+                <button type="button" class="btn btn-primary" id="btn-accept-risk-plan">ACKNOWLEDGE &amp; SET FREQUENCY</button>
             </div>
         </div>
     </div>
@@ -433,24 +402,26 @@
     <div id="sos-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sos-modal-title">
         <div class="modal-content modal-emergency">
             <div class="modal-header">
-                <h2 id="sos-modal-title">🚨 EMERGENCY PROTOCOL: 112 SOS DISPATCHED</h2>
+                <h2 id="sos-modal-title">🚨 EMERGENCY SOS DISPATCHED TO 112 ERSS</h2>
                 <button type="button" class="modal-close" id="btn-close-sos-modal" aria-label="Close emergency modal">&times;</button>
             </div>
             <div class="modal-body" id="sos-modal-body">
-                <p>SOS Sequence Initiated. Live Indian GPS coordinates and WhatsApp distress beacon have been transmitted to emergency contacts and National ERSS 112 desk.</p>
+                <p>SOS Sequence Initiated. Live device GPS coordinates and WhatsApp distress beacon have been transmitted to emergency contacts and National ERSS 112 desk.</p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" id="btn-dismiss-sos">ABORT ESCALATION (I AM SAFE)</button>
+                <button type="button" class="btn btn-secondary" id="btn-dismiss-sos">CANCEL ESCALATION (I AM SAFE)</button>
             </div>
         </div>
     </div>
 
-    <!-- Accessible Keyboard Shortcut Legend Footer -->
+    <!-- Accessible Keyboard Shortcut & Compliance Footer -->
     <footer class="app-footer" role="contentinfo">
-        <p>
-            <strong>Tactical Emergency Hotkey:</strong> Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>S</kbd> anywhere for Instant 112 SOS. Screen Reader Compliant (WCAG 2.1 AA).
-        </p>
-        <p class="copyright">&copy; 2026 AegisNet AI (India) — Prompt Wars Hackathon Submission. Built with Google Gemini &amp; FastAPI.</p>
+        <div class="footer-container">
+            <p>
+                <strong>Emergency Shortcut:</strong> Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>S</kbd> anywhere for Instant 112 SOS Dispatch.
+            </p>
+            <p class="copyright">&copy; 2026 AegisNet AI — Indian Emergency Response Support System (ERSS 112) Integration. Powered by Google Gemini AI &amp; FastAPI.</p>
+        </div>
     </footer>
 
     <!-- App JavaScript -->
