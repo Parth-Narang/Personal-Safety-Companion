@@ -1,220 +1,255 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AegisNet AI — Personal Safety Companion & SOS Escalation</title>
-    <meta name="description" content="Intelligent context-aware personal safety companion and automated distress escalation system for students, women, solo commuters, and families.">
+    <title>AegisNet AI — Tactical Safety Command & SOS Escalation</title>
+    <meta name="description" content="Vector Control Tactical Safety Companion & Automated Distress Escalation System for students, women, solo commuters, and families.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/styles.css">
-    <!-- Leaflet CSS for lightweight emergency mapping -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
 </head>
 <body>
-    <!-- Skip to main content for screen reader accessibility -->
-    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <!-- Skip link for keyboard & screen reader accessibility -->
+    <a href="#main-content" class="skip-link">Skip to main mission console</a>
 
-    <!-- Top Accessible Header & Status Bar -->
+    <!-- Top Tactical Navigation & Status Bar -->
     <header class="app-header" role="banner">
         <div class="header-container">
             <div class="brand-block">
                 <span class="shield-icon" aria-hidden="true">🛡️</span>
                 <div>
                     <h1 class="brand-title">AegisNet <span class="brand-ai">AI</span></h1>
-                    <p class="brand-subtitle">Vigilant Personal Safety Guardian</p>
+                    <p class="brand-subtitle">Tactical Safety Escort • Vector Control v2.5</p>
                 </div>
             </div>
+
+            <nav class="nav-links" aria-label="Command Navigation">
+                <a href="#journey-tracker-heading" class="nav-link active" aria-current="page">Mission</a>
+                <a href="#ai-guardian-heading" class="nav-link">Intel (AI)</a>
+                <a href="#cab-verifier-heading" class="nav-link">Profiler</a>
+                <a href="#hazards-heading" class="nav-link">Radar</a>
+            </nav>
             
-            <!-- Global Emergency Panic Trigger -->
+            <!-- Global Emergency Panic Trigger & Status Pill -->
             <div class="header-actions">
                 <div class="status-badge status-idle" id="global-status-badge" role="status" aria-live="polite">
                     <span class="status-dot"></span>
-                    <span id="global-status-text">GUARDIAN STANDBY</span>
+                    <span id="global-status-text">SYSTEM STANDBY</span>
                 </div>
                 <button type="button" class="btn btn-panic" id="btn-instant-sos" aria-label="Trigger Instant Emergency SOS Alert (or press Ctrl+Alt+S)">
-                    <span aria-hidden="true">🚨</span> INSTANT SOS
+                    <span aria-hidden="true">⚠️</span> TRIGGER INSTANT SOS
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Live Assertive Region for Urgent Emergency Announcements -->
+    <!-- Live Assertive Region for Urgent Screen Reader Emergency Announcements -->
     <div id="aria-emergency-announcer" class="sr-only" role="alert" aria-live="assertive"></div>
 
-    <!-- Main Application Container -->
+    <!-- Main Content Grid -->
     <main id="main-content" class="main-layout" role="main">
         
-        <!-- Left Column: Journey Setup & Real-time Tracking -->
-        <section class="card journey-card" aria-labelledby="journey-tracker-heading">
-            <h2 id="journey-tracker-heading" class="card-title">
-                <span aria-hidden="true">📍</span> Journey Tracker & Safety Check-ins
-            </h2>
-
-            <!-- Form to Plan & Start Monitored Trip -->
-            <form id="journey-form" class="form-grid" aria-label="Start Monitored Journey Form">
-                <div class="form-group">
-                    <label for="input-origin">Origin / Starting Point</label>
-                    <input type="text" id="input-origin" name="origin" required placeholder="e.g. Campus Library / Office" value="Campus Central Library">
+        <!-- Left Column: Mission Setup, Active HUD & Satellite Feed -->
+        <div class="left-column">
+            
+            <!-- Journey Setup Protocol Module -->
+            <section class="card journey-card" aria-labelledby="journey-tracker-heading">
+                <div class="card-header-row">
+                    <h2 id="journey-tracker-heading" class="card-title">
+                        <span aria-hidden="true">📍</span> Journey Dispatch &amp; Check-In Protocol
+                    </h2>
+                    <span class="status-badge status-safe">SYSTEM READY</span>
                 </div>
 
-                <div class="form-group">
-                    <label for="input-destination">Destination</label>
-                    <input type="text" id="input-destination" name="destination" required placeholder="e.g. Home / Metro Station" value="Apartment 4B, Pine St">
-                </div>
-
-                <div class="form-row">
+                <form id="journey-form" class="form-grid" aria-label="Start Monitored Journey Form">
                     <div class="form-group">
-                        <label for="select-mode">Transport Mode</label>
-                        <select id="select-mode" name="transport_mode">
-                            <option value="CAB_RIDESHARE">Cab / Rideshare</option>
-                            <option value="WALKING">Walking Solo</option>
-                            <option value="PUBLIC_TRANSIT">Public Transit / Bus</option>
-                            <option value="SOLO_DRIVE">Personal Vehicle</option>
-                            <option value="CYCLING">Bicycle</option>
-                        </select>
+                        <label for="input-origin">Origin Location / Coordinates</label>
+                        <input type="text" id="input-origin" name="origin" required placeholder="e.g. Campus Central Library" value="Campus Central Library">
                     </div>
 
                     <div class="form-group">
-                        <label for="input-checkin-interval">Check-in Interval (Minutes)</label>
-                        <select id="input-checkin-interval" name="interval">
-                            <option value="5">Every 5 min (High Vigilance)</option>
-                            <option value="10">Every 10 min (Balanced)</option>
-                            <option value="15" selected>Every 15 min (Standard)</option>
-                            <option value="30">Every 30 min (Daytime)</option>
-                        </select>
+                        <label for="input-destination">Destination Location / Coordinates</label>
+                        <input type="text" id="input-destination" name="destination" required placeholder="e.g. Apartment 4B, Pine St" value="Apartment 4B, Pine St">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="select-mode">Transit Mode</label>
+                            <select id="select-mode" name="transport_mode">
+                                <option value="CAB_RIDESHARE">Cab / Rideshare</option>
+                                <option value="WALKING">Walking Solo</option>
+                                <option value="PUBLIC_TRANSIT">Public Transit / Bus</option>
+                                <option value="SOLO_DRIVE">Personal Vehicle</option>
+                                <option value="CYCLING">Bicycle</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="input-checkin-interval">Ping Interval (Minutes)</label>
+                            <select id="input-checkin-interval" name="interval">
+                                <option value="5">Every 5 min (High Vigilance)</option>
+                                <option value="10">Every 10 min (Balanced)</option>
+                                <option value="15" selected>Every 15 min (Standard)</option>
+                                <option value="30">Every 30 min (Daytime)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="input-safeword">
+                            Duress Stealth Safeword <span class="label-hint">(Encrypted • Triggers Silent SOS via Chat)</span>
+                        </label>
+                        <input type="text" id="input-safeword" name="safeword" placeholder="e.g. green apples" value="green apples">
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="btn-assess-risk" aria-label="Evaluate Route Risk with Gemini AI">
+                            ✨ Analyze Route Risk
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="btn-start-journey" aria-label="Start Active Safety Monitoring">
+                            🛡️ Initialize Protocol
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Active Journey HUD (Hidden by default, displayed on start) -->
+                <div id="active-journey-panel" class="active-panel hidden" aria-live="polite">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Active Telemetry Feed</h3>
+                        <span class="badge badge-active" id="active-journey-id-badge">ID: jrn_active</span>
+                    </div>
+
+                    <!-- Countdown Mission Clock -->
+                    <div class="timer-container" id="timer-box">
+                        <div class="timer-label">NEXT MANDATORY CHECK-IN DUE IN</div>
+                        <div class="timer-countdown" id="timer-countdown" role="timer" aria-atomic="true">14:59</div>
+                        <div class="timer-progress-bar">
+                            <div class="timer-progress-fill" id="timer-progress-fill" style="width: 100%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Grace Period Overdue Banner -->
+                    <div class="grace-period-banner hidden" id="grace-period-banner" role="alert">
+                        <p class="grace-title">⚠️ CHECK-IN OVERDUE! GRACE PERIOD ACTIVE</p>
+                        <p class="grace-desc">Confirm safety immediately or automated SOS will dispatch in <span id="grace-countdown">30</span>s.</p>
+                    </div>
+
+                    <div class="active-controls">
+                        <button type="button" class="btn btn-safe" id="btn-check-in-now" aria-label="Confirm Safety Now">
+                            ✅ Confirm Safe Status
+                        </button>
+                        <button type="button" class="btn btn-complete" id="btn-complete-journey" aria-label="Confirm Safe Arrival and End Journey">
+                            🏁 Safe Arrival (End Mission)
+                        </button>
+                    </div>
+
+                    <!-- Telemetry Metrics Bar -->
+                    <div class="telemetry-grid">
+                        <div class="telemetry-item">
+                            <span class="telemetry-label">Waypoints</span>
+                            <span class="telemetry-value" id="telemetry-coords-count">1 Recorded</span>
+                        </div>
+                        <div class="telemetry-item">
+                            <span class="telemetry-label">Current Vector</span>
+                            <span class="telemetry-value" id="telemetry-lat-lon">37.7749°N, 122.4194°W</span>
+                        </div>
+                        <div class="telemetry-item">
+                            <span class="telemetry-label">Est. Distance</span>
+                            <span class="telemetry-value" id="telemetry-dist-km">Calculating...</span>
+                        </div>
                     </div>
                 </div>
+            </section>
 
-                <div class="form-group">
-                    <label for="input-safeword">
-                        Custom Stealth Safe Word <span class="label-hint">(Triggers silent SOS if typed in chat)</span>
-                    </label>
-                    <input type="text" id="input-safeword" name="safeword" placeholder="e.g. 'pineapple' or 'green apples'" value="green apples">
-                </div>
+            <!-- Satellite Uplink & Tactical Grid Module -->
+            <section class="map-module" aria-label="Tactical Satellite Map Display">
+                <div class="map-badge">🛰️ SAT-UPLINK ACTIVE • SECTOR 7G</div>
+                <img class="map-image" alt="Tactical monochromatic satellite map grid of urban route" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA0W4xkRKvcfeumQ6p6qQObZmT_btbpdDgjR9b_QxDPZS8QyspEO1tAHUpcIDc8sJqcxOgDnP5lWGuW4k_5r48JnUiq6_wAV9WypE1nA6LQKozWWAlIvT8uhZBodU4_wyWGYSDpMLyj7CeuTES3rdh9pPVs0Q88kb59oe0v-ybrwVVl89jfukITsXwRme4uFhhQ0JorbiUS96T0SHrAxcmFDXRf1-aCYzSCc3rezXRwcQOt7tURJgQ">
+                <div class="map-grid-overlay"></div>
+            </section>
+        </div>
 
-                <div class="form-actions">
-                    <button type="submit" class="btn btn-primary" id="btn-start-journey" aria-label="Start Active Safety Monitoring">
-                        🛡️ Start Monitored Journey
-                    </button>
-                    <button type="button" class="btn btn-secondary" id="btn-assess-risk" aria-label="Evaluate Route Risk with Gemini AI">
-                        ✨ AI Route Risk Check
-                    </button>
-                </div>
-            </form>
-
-            <!-- Active Journey Dashboard (Hidden when idle) -->
-            <div id="active-journey-panel" class="active-panel hidden" aria-live="polite">
-                <div class="panel-header">
-                    <h3 class="panel-title">Active Safety Escort</h3>
-                    <span class="badge badge-active" id="active-journey-id-badge">ID: jrn_active</span>
-                </div>
-
-                <!-- Check-in Countdown & Grace Period Banner -->
-                <div class="timer-container" id="timer-box">
-                    <div class="timer-label">NEXT SAFETY CHECK-IN DUE IN:</div>
-                    <div class="timer-countdown" id="timer-countdown" role="timer" aria-atomic="true">14:59</div>
-                    <div class="timer-progress-bar">
-                        <div class="timer-progress-fill" id="timer-progress-fill" style="width: 100%;"></div>
-                    </div>
-                </div>
-
-                <div class="grace-period-banner hidden" id="grace-period-banner" role="alert">
-                    <p class="grace-title">⚠️ CHECK-IN OVERDUE! GRACE PERIOD ACTIVE</p>
-                    <p class="grace-desc">Confirm safety immediately or automated SOS will dispatch in <span id="grace-countdown">30</span>s.</p>
-                </div>
-
-                <div class="active-controls">
-                    <button type="button" class="btn btn-safe" id="btn-check-in-now" aria-label="Confirm Safety Now">
-                        ✅ I am Safe (Check-in)
-                    </button>
-                    <button type="button" class="btn btn-complete" id="btn-complete-journey" aria-label="Confirm Safe Arrival and End Journey">
-                        🏁 Safe Arrival (End Trip)
-                    </button>
-                </div>
-
-                <!-- Live Breadcrumbs and Route Telemetry -->
-                <div class="telemetry-grid">
-                    <div class="telemetry-item">
-                        <span class="telemetry-label">Coordinates Recorded</span>
-                        <span class="telemetry-value" id="telemetry-coords-count">1</span>
-                    </div>
-                    <div class="telemetry-item">
-                        <span class="telemetry-label">Current Lat / Lon</span>
-                        <span class="telemetry-value" id="telemetry-lat-lon">37.7749, -122.4194</span>
-                    </div>
-                    <div class="telemetry-item">
-                        <span class="telemetry-label">Destination Distance</span>
-                        <span class="telemetry-value" id="telemetry-dist-km">Calculating...</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Center / Right Column: Gemini AI Companion & Cab Verification -->
+        <!-- Right Column: AI Intel Engine, Vehicle Profiler & Safe Haven Radar -->
         <aside class="right-column">
             
-            <!-- Gemini Safety Companion Chat -->
+            <!-- Gemini AI Safety Companion Terminal -->
             <section class="card ai-card" aria-labelledby="ai-guardian-heading">
-                <h2 id="ai-guardian-heading" class="card-title">
-                    <span aria-hidden="true">🤖</span> Aegis Guardian AI (Gemini Engine)
-                </h2>
+                <div class="card-header-row">
+                    <h2 id="ai-guardian-heading" class="card-title">
+                        <span aria-hidden="true">🤖</span> Aegis Context Engine (Gemini)
+                    </h2>
+                    <span class="status-badge status-safe">NLP ACTIVE</span>
+                </div>
                 <p class="card-desc">
-                    Context-aware NLP companion. Detects hidden distress, coercion under duress, or coded keywords in real time.
+                    Context-aware NLP companion. Detects hidden distress, coercion under duress, and coded safewords in real time.
                 </p>
 
                 <div class="chat-window" id="chat-window" role="log" aria-live="polite">
                     <div class="chat-message chat-guardian">
-                        <strong>Aegis Guardian:</strong> Greetings. I am your personal safety net. You can talk to me, request advice, or let me know if anything feels off.
+                        <strong>Aegis Guardian:</strong> [ONLINE] Audio &amp; route telemetry monitoring active. You may query safe guidance or communicate status at any time.
                     </div>
                 </div>
 
                 <form id="chat-form" class="chat-input-row" aria-label="Chat with Safety Guardian">
-                    <input type="text" id="chat-input" placeholder="Type a message or safety query..." aria-label="Message to Aegis Guardian" required>
-                    <button type="submit" class="btn btn-primary btn-icon" aria-label="Send message to Aegis Guardian">
-                        Send
+                    <span class="chat-prompt-prefix">&gt;</span>
+                    <input type="text" id="chat-input" placeholder="Query context engine or type status..." aria-label="Message to Aegis Guardian" required autocomplete="off">
+                    <button type="submit" class="btn btn-primary" aria-label="Send message to Aegis Guardian">
+                        SEND
                     </button>
                 </form>
             </section>
 
-            <!-- Cab & Vehicle Threat Verification Widget -->
+            <!-- Vehicle & Stranger Threat Profiler -->
             <section class="card cab-card" aria-labelledby="cab-verifier-heading">
-                <h2 id="cab-verifier-heading" class="card-title">
-                    <span aria-hidden="true">🚗</span> Cab & Stranger Threat Profiler
-                </h2>
+                <div class="card-header-row">
+                    <h2 id="cab-verifier-heading" class="card-title">
+                        <span aria-hidden="true">🚗</span> Vehicle &amp; Driver Profiler
+                    </h2>
+                    <span class="status-badge status-idle">STANDBY</span>
+                </div>
                 
                 <form id="cab-verify-form" class="cab-form-grid" aria-label="Cab Verification Form">
-                    <div class="form-row">
-                        <input type="text" id="cab-driver-name" placeholder="Driver Name (e.g. Alex M.)" aria-label="Driver Name">
-                        <input type="text" id="cab-plate" placeholder="License Plate (e.g. 7XYZ89)" aria-label="License Plate">
+                    <div class="form-group">
+                        <input type="text" id="cab-plate" placeholder="LICENSE PLATE (e.g. 7XYZ89)" aria-label="License Plate">
                     </div>
                     <div class="form-row">
-                        <input type="text" id="cab-model" placeholder="Vehicle Model (e.g. White Camry)" aria-label="Vehicle Model">
-                        <button type="submit" class="btn btn-secondary" id="btn-verify-cab" aria-label="Verify Vehicle Safety">
-                            🔍 Verify Vehicle
-                        </button>
+                        <input type="text" id="cab-model" placeholder="VEHICLE MAKE/MODEL" aria-label="Vehicle Model">
+                        <input type="text" id="cab-driver-name" placeholder="DRIVER NAME / ID" aria-label="Driver Name">
                     </div>
+                    <button type="submit" class="btn btn-secondary" id="btn-verify-cab" aria-label="Verify Vehicle Safety">
+                        🔍 Cross-Reference Database
+                    </button>
                 </form>
 
                 <div id="cab-result-box" class="cab-result-box hidden" aria-live="polite"></div>
             </section>
 
-            <!-- Community Hazard & Safe Havens Mini-List -->
+            <!-- Safe Haven Radar & Community Hazard Index -->
             <section class="card hazard-card" aria-labelledby="hazards-heading">
-                <div class="hazard-header">
+                <div class="card-header-row">
                     <h2 id="hazards-heading" class="card-title">
-                        <span aria-hidden="true">🗺️</span> Nearby Safe Havens & Hazard Radar
+                        <span aria-hidden="true">🗺️</span> Safe Haven Radar
                     </h2>
                     <button type="button" class="btn btn-sm btn-outline" id="btn-refresh-hazards" aria-label="Refresh Nearby Hazards">
-                        🔄 Refresh
+                        🔄 REFRESH
                     </button>
                 </div>
                 <ul class="hazard-list" id="hazard-list" aria-label="List of Community Safe Havens and Hazards">
                     <li class="hazard-item hazard-safe">
+                        <div>
+                            <strong>Central Metro Police Safe Station (24/7)</strong><br>
+                            <small>0.4 KM AWAY • WELL-LIT &amp; STAFFED</small>
+                        </div>
                         <span class="hazard-tag">SAFE HAVEN</span>
-                        <div><strong>Central Metro Police Safe Station (24/7)</strong><br><small>0.4 km away • Well-lit, staffed</small></div>
                     </li>
                     <li class="hazard-item hazard-safe">
+                        <div>
+                            <strong>City Central Hospital 24/7 Emergency Wing</strong><br>
+                            <small>1.1 KM AWAY • MEDICAL &amp; SECURITY DESK</small>
+                        </div>
                         <span class="hazard-tag">SAFE HAVEN</span>
-                        <div><strong>City Central Hospital 24/7 Emergency Wing</strong><br><small>1.1 km away • Medical & Security personnel</small></div>
                     </li>
                 </ul>
             </section>
@@ -225,14 +260,14 @@
     <div id="risk-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="risk-modal-title">
         <div class="modal-content">
             <div class="modal-header">
-                <h2 id="risk-modal-title">✨ Gemini Route Risk Assessment</h2>
+                <h2 id="risk-modal-title">✨ PRE-DEPARTURE RISK ANALYSIS</h2>
                 <button type="button" class="modal-close" id="btn-close-risk-modal" aria-label="Close modal">&times;</button>
             </div>
             <div class="modal-body" id="risk-modal-body">
-                <p>Analyzing route variables...</p>
+                <p>Analyzing route parameters against current environmental data...</p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-primary" id="btn-accept-risk-plan">Acknowledge & Set Vigilance</button>
+                <button type="button" class="btn btn-primary" id="btn-accept-risk-plan">ACKNOWLEDGE &amp; SET VIGILANCE</button>
             </div>
         </div>
     </div>
@@ -241,14 +276,14 @@
     <div id="sos-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sos-modal-title">
         <div class="modal-content modal-emergency">
             <div class="modal-header">
-                <h2 id="sos-modal-title">🚨 EMERGENCY SOS DISPATCHED</h2>
+                <h2 id="sos-modal-title">🚨 EMERGENCY PROTOCOL: SOS DISPATCHED</h2>
                 <button type="button" class="modal-close" id="btn-close-sos-modal" aria-label="Close emergency modal">&times;</button>
             </div>
             <div class="modal-body" id="sos-modal-body">
-                <p>Emergency beacon active. Designated contacts and local response teams have been alerted with your live location coordinates.</p>
+                <p>SOS Sequence Initiated. Live location coordinates and distress payload have been transmitted to designated emergency contacts.</p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" id="btn-dismiss-sos">Dismiss Alert (I am Safe)</button>
+                <button type="button" class="btn btn-secondary" id="btn-dismiss-sos">ABORT ESCALATION (I AM SAFE)</button>
             </div>
         </div>
     </div>
@@ -256,9 +291,9 @@
     <!-- Accessible Keyboard Shortcut Legend Footer -->
     <footer class="app-footer" role="contentinfo">
         <p>
-            <strong>Accessibility & Emergency Shortcuts:</strong> Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>S</kbd> anywhere for Instant SOS. Screen reader compliant (WCAG 2.1 AA).
+            <strong>Tactical Emergency Hotkey:</strong> Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>S</kbd> anywhere for Instant SOS. Screen Reader Compliant (WCAG 2.1 AA).
         </p>
-        <p class="copyright">&copy; 2026 AegisNet AI — Prompt Wars Hackathon Submission. Built with Google Gemini & FastAPI.</p>
+        <p class="copyright">&copy; 2026 AegisNet AI — Prompt Wars Hackathon Submission. Built with Google Gemini &amp; FastAPI.</p>
     </footer>
 
     <!-- App JavaScript -->
