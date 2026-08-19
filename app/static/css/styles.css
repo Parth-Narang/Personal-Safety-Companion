@@ -1619,3 +1619,77 @@ kbd {
 button, .btn, .action-hub-btn, select, input {
     touch-action: manipulation;
 }
+
+
+/* ========================================= */
+/* NUCLEAR MOBILE RESPONSIVE OVERRIDES       */
+/* ========================================= */
+@media screen and (max-width: 768px) {
+  html, body {
+    overflow-x: hidden !important;
+    width: 100vw !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Force all main grids and containers to stack vertically */
+  .main-container, 
+  .dashboard-grid, 
+  .container, 
+  .grid-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    padding: 10px !important;
+    margin: 0 !important;
+    gap: 15px !important;
+  }
+
+  /* Force all cards to span full width and not bleed off screen */
+  .card, 
+  .telemetry-card, 
+  .chat-card, 
+  .emergency-card,
+  section {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding: 15px !important;
+  }
+
+  /* Make inputs, dropdowns, and text areas stay inside their containers */
+  input, 
+  select, 
+  textarea, 
+  .autocomplete-wrapper,
+  .autocomplete-dropdown {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Stack emergency action buttons on top of each other */
+  .emergency-quick-actions {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 10px !important;
+  }
+
+  .btn, 
+  .quick-action-btn, 
+  button {
+    width: 100% !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Restrict chat window size on mobile so it doesn't break scrolling */
+  #chat-window {
+    max-height: 50vh !important;
+  }
+}
