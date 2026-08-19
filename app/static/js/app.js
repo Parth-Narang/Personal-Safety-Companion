@@ -335,8 +335,8 @@ function startBackgroundStateTicker() {
                 const j = await locRes.json();
                 state.activeJourney = j;
                 elements.telemetryCoordsCount.textContent = `${j.breadcrumbs_count} Recorded`;
-                elements.telemetryLatLon.textContent = `${state.currentLatitude.toFixed(4)}°N, ${state.currentLongitude.toFixed(4)}°E`;
-                elements.telemetryDistKm.textContent = j.distance_to_destination_km ? `${j.distance_to_destination_km} KM REMAINING` : 'In transit';
+                elements.telemetryLatLon.textContent = `${state.currentLatitude.toFixed(4)}° N, ${state.currentLongitude.toFixed(4)}° E`;
+                elements.telemetryDistKm.textContent = j.distance_to_destination_km ? `${j.distance_to_destination_km} km` : 'In transit';
             }
         } catch (e) {
             console.error('State ticker error:', e);
