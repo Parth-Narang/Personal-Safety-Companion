@@ -59,14 +59,15 @@ INDIAN_VEHICLE_PLATE_REGEX = re.compile(r"^[A-Z]{2}[ -]?[0-9]{1,2}[A-Z]?[ -]?[A-
 HINGLISH_PANIC_KEYWORDS = [
     "help", "sos", "danger", "attack", "followed", "scared", "kidnap", "emergency", "call police",
     "bachao", "madad", "madad karo", "police bulao", "chhed", "chhed rahe", "help karo", "dar lag raha",
-    "koi peecha kar raha", "bhaiya gaadi roko", "gaadi roko", "chhod do", "maro mat"
+    "koi peecha kar raha", "bhaiya gaadi roko", "gaadi roko", "chhod do", "maro mat", "bachao mujhe"
 ]
 
 HINGLISH_COERCION_KEYWORDS = [
-    "bhaiya galat rasta", "galat rasta le rahe", "galat route", "ajeeb lag raha", "gaadi me ajeeb",
-    "rasta bohot sunsan", "sunsan rasta", "driver phone pe lad raha", "driver ajeeb", "gaadi tez chala raha",
-    "darwaza nahi khol raha", "lock laga diya", "gaadi nahi rok raha", "wrong turn", "taking another route",
-    "won't let me out", "acting strange", "can't talk"
+    "bhaiya galat rasta", "galat rasta", "rasta galat", "galat rasta le rahe", "rasta galat le rahe",
+    "galat route", "ajeeb lag raha", "gaadi me ajeeb", "rasta bohot sunsan", "sunsan rasta", "sunsaan rasta",
+    "driver phone pe lad raha", "driver ajeeb", "gaadi tez chala raha", "darwaza nahi khol raha",
+    "lock laga diya", "gaadi nahi rok raha", "gaadi nahi rok rahe", "wrong turn", "taking another route",
+    "won't let me out", "acting strange", "can't talk", "baat nahi sun raha", "baat nahi sun rahe"
 ]
 
 

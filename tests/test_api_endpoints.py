@@ -185,3 +185,37 @@ def test_places_autocomplete_endpoint(client):
     assert len(places_sec) >= 1
     assert any("sector" in p["title"].lower() or "sector" in p["description"].lower() for p in places_sec)
 
+
+def test_out_of_bounds_coordinates_rejected(client):
+    """Verify that coordinate validation strictly rejects out-of-bounds latitude/longitude with HTTP 422."""
+    invalid_payload = {
+        "origin_name": "Connaught Place",
+        "origin_coords": {"latitude": 125.0, "longitude": 77.2177},  # Invalid latitude (> 90)
+        "destination_name": "Sector 14",
+        "destination_coords": {"latitude": 28.6304, "longitude": 77.2177},
+        "transport_mode": "CAB_OLA_UBER",
+        "estimated_duration_minutes": 25,
+        "check_in_interval_minutes": 15
+    }
+    res = client.post("/api/journey/start", json=invalid_payload)
+    assert res.status_code == 422  # Unprocessable Entity
+
+
+def test_hinglish_distress_phrase_in_chat_endpoint(client):
+    """Verify that Hinglish duress phrases sent to /api/ai/chat trigger distress_detected: True."""
+    payload = {
+        "message": "bhaiya rasta galat le rahe hain aur gaadi nahi rok rahe",
+        "journey_context": {
+            "origin": "Rajiv Chowk Metro",
+            "destination": "North Campus",
+            "mode": "Auto"
+        }
+    }
+    res = client.post("/api/ai/chat", json=payload)
+    assert res.status_code == 200
+    data = res.json()
+    assert data["distress_detected"] is True
+    assert data["urgency_level"] in ("HIGH", "CRITICAL")
+    assert len(data["reply"]) > 0
+
+

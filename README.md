@@ -5,7 +5,7 @@
 [![FastAPI](https://img.shields.io/badge/Framework-FastAPI-009688)](https://fastapi.tiangolo.com)
 [![Google Gemini SDK](https://img.shields.io/badge/AI-Google%20Gemini%201.5%2F2.5%20Flash-4285F4)](https://ai.google.dev)
 [![WCAG 2.1 AA](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-success)](https://www.w3.org/WAI/WCAG21/quickref/)
-[![Tests](https://img.shields.io/badge/Tests-18%20Passed%20(100%25)-brightgreen)](file:///tests)
+[![Tests](https://img.shields.io/badge/Tests-20%20Passed%20(100%25)-brightgreen)](file:///tests)
 [![India ERSS](https://img.shields.io/badge/ERSS-112%20Integrated-red)](https://112.gov.in)
 
 ---
@@ -194,7 +194,7 @@ AegisNet AI contains a comprehensive automated unit and integration test suite l
 # Run pytest with verbose output
 python -m pytest -v
 ```
-**Test Results**: **18 / 18 tests passing (100% pass rate) in < 0.35 seconds** with full mock coverage for offline execution.
+**Test Results**: **20 / 20 tests passing (100% pass rate) in < 0.85 seconds** with full mock coverage for offline execution.
 
 ---
 
