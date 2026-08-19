@@ -48,6 +48,14 @@ const elements = {
     telemetryLatLon: document.getElementById('telemetry-lat-lon'),
     telemetryDistKm: document.getElementById('telemetry-dist-km'),
 
+    // SVG Tactical Radar & HUD Elements
+    radarHudCoords: document.getElementById('radar-hud-coords'),
+    radarHudUpdated: document.getElementById('radar-hud-updated'),
+    hudGeofenceStatus: document.getElementById('hud-geofence-status'),
+    hudHavensCount: document.getElementById('hud-havens-count'),
+    hudThreatLevel: document.getElementById('hud-threat-level'),
+    radarUserBlip: document.getElementById('radar-user-blip'),
+
     // AI Guardian Chat
     chatWindow: document.getElementById('chat-window'),
     chatForm: document.getElementById('chat-form'),
@@ -84,6 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initCabVerifier();
     initModalHandlers();
     loadHazards();
+    updateRadarTelemetry(state.currentLatitude, state.currentLongitude);
 
     // Query browser geolocation if permitted
     if (navigator.geolocation) {
@@ -91,11 +100,32 @@ document.addEventListener('DOMContentLoaded', () => {
             pos => {
                 state.currentLatitude = pos.coords.latitude;
                 state.currentLongitude = pos.coords.longitude;
+                updateRadarTelemetry(state.currentLatitude, state.currentLongitude);
             },
             () => console.log('Using default Indian GPS coordinates (28.6304, 77.2177).')
         );
     }
 });
+
+function updateRadarTelemetry(lat, lon, threatLevel = null) {
+    if (elements.radarHudCoords) {
+        elements.radarHudCoords.textContent = `LAT: ${lat.toFixed(4)}° N | LON: ${lon.toFixed(4)}° E | ALT: 216m`;
+    }
+    if (elements.radarHudUpdated) {
+        const timeStr = new Date().toLocaleTimeString('en-IN', { hour12: false });
+        elements.radarHudUpdated.textContent = `SYS CLK: ${timeStr} IST`;
+    }
+    if (threatLevel && elements.hudThreatLevel) {
+        elements.hudThreatLevel.textContent = threatLevel;
+        if (threatLevel.includes('HIGH')) {
+            elements.hudThreatLevel.style.color = '#E11D48';
+        } else if (threatLevel.includes('MEDIUM')) {
+            elements.hudThreatLevel.style.color = '#F59E0B';
+        } else {
+            elements.hudThreatLevel.style.color = '#10B981';
+        }
+    }
+}
 
 // Accessibility: Announce emergency messages to screen readers
 function announceAssertive(message) {
@@ -195,6 +225,8 @@ async function startMonitoredJourney() {
 
         updateStatusBadge('safe', '112 ESCORT ACTIVE');
         announceAssertive('Monitored Indian transit journey activated. Safety timers running.');
+        if (elements.hudGeofenceStatus) elements.hudGeofenceStatus.textContent = 'ARMED (IN TRANSIT)';
+        updateRadarTelemetry(state.currentLatitude, state.currentLongitude);
 
         // Initialize Countdown Timer
         state.totalCheckInSeconds = intervalMin * 60;
@@ -258,6 +290,8 @@ async function completeActiveJourney() {
         elements.journeyForm.classList.remove('hidden');
         elements.gracePeriodBanner.classList.add('hidden');
         updateStatusBadge('idle', 'SYSTEM STANDBY');
+        if (elements.hudGeofenceStatus) elements.hudGeofenceStatus.textContent = 'ARMED (100m)';
+        updateRadarTelemetry(state.currentLatitude, state.currentLongitude, 'NOMINAL (LOW)');
         announceAssertive('Journey safely completed. Escort deactivated.');
         appendChatMessage('guardian', 'Safe arrival confirmed! Journey escort concluded successfully.');
     } catch (err) {
@@ -337,6 +371,7 @@ function startBackgroundStateTicker() {
                 elements.telemetryCoordsCount.textContent = `${j.breadcrumbs_count} Recorded`;
                 elements.telemetryLatLon.textContent = `${state.currentLatitude.toFixed(4)}° N, ${state.currentLongitude.toFixed(4)}° E`;
                 elements.telemetryDistKm.textContent = j.distance_to_destination_km ? `${j.distance_to_destination_km} km` : 'In transit';
+                updateRadarTelemetry(state.currentLatitude, state.currentLongitude);
             }
         } catch (e) {
             console.error('State ticker error:', e);
@@ -525,6 +560,9 @@ async function evaluateRouteRisk() {
         const data = await res.json();
         state.lastAssessedRecommendedInterval = data.recommended_check_in_frequency_minutes || 15;
 
+        // Update Radar Threat Level
+        updateRadarTelemetry(state.currentLatitude, state.currentLongitude, `${data.risk_level} (${data.risk_score_percent}%)`);
+
         const scoreColor = data.risk_score_percent >= 70 ? '#E11D48' : data.risk_score_percent >= 40 ? '#F59E0B' : '#10B981';
 
         elements.riskModalBody.innerHTML = `
@@ -625,6 +663,11 @@ async function loadHazards() {
         const res = await fetch('/api/hazards');
         if (!res.ok) return;
         const hazards = await res.json();
+
+        const safeCount = hazards.filter(h => h.hazard_type === 'SAFE_HAVEN').length;
+        if (elements.hudHavensCount) {
+            elements.hudHavensCount.textContent = `${safeCount} IN RADAR RANGE`;
+        }
 
         elements.hazardList.innerHTML = hazards.map(h => {
             const isSafe = h.hazard_type === 'SAFE_HAVEN';

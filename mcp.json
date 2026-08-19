@@ -1,5 +1,12 @@
 {
   "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@executeautomation/playwright-mcp-server"
+      ]
+    },
     "sqlite": {
       "command": "npx",
       "args": [
@@ -7,13 +14,6 @@
         "@modelcontextprotocol/server-sqlite",
         "--db-path",
         "./data/aegisnet.db"
-      ]
-    },
-    "playwright": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-puppeteer"
       ]
     }
   }
